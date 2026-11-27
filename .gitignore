@@ -22,3 +22,6 @@ Thumbs.db
 # Log files
 *.log
 npm-debug.log*
+
+# Packages
+packages/*/node_modules/

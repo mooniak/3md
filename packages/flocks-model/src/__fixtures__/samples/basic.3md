@@ -1,0 +1,27 @@
+---
+3md: "0.2"
+source: si
+title:
+  si: මූලික නිදර්ශනය
+  ta: அடிப்படை மாதிரி
+  en: Basic sample
+---
+{{langs|si|ta|en}}
+
+<!-- @title -->
+# සාදරයෙන් පිළිගනිමු~வரவேற்கிறோம்~Welcome
+
+<!-- @intro -->
+එක් වරක් ලියන්න, **සෑම භාෂාවකම** පෙළගස්වන්න.~ஒருமுறை எழுதுங்கள், **எல்லா மொழிகளிலும்** இணையுங்கள்.~Write once, line it up in **every language**.
+
+<!-- @grouped span -->
+පළමු ඡේදය.
+
+දෙවන ඡේදය.
+෴
+ஒரே பத்தி.
+෴
+A single paragraph.
+
+<!-- @closing -->
+අවසාන පේළිය.~கடைசி வரிசை.~The last row.
