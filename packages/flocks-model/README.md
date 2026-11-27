@@ -6,8 +6,9 @@ The document model shared by **Flocks Writer** (`mooniak/tritext-content-hub`) a
 - Domain types: documents, segments (the unit of alignment), variants (one language's
   text for one segment), sync state, workflow
 - Language registry (BCP-47 tag, name, script, direction)
-- 3md v0.2 parser, serializer and validator (`trimd`); see `../../spec/` and Writer's
-  `docs/redesign/3MD_V0.2.md`
+- 3md v0.2 parser, serializer and validator (`trimd`); see `../../spec/3MD_V0.2.md`
+- The 3md project container (`.3mdz`, `../../spec/PROJECT.md`): `trimd.readProject3mdz`,
+  `trimd.writeProject3mdz`, and `trimd.documentToTrimd` for exports meant for re-import
 - List numbering, including each language's own letters
 - Sections, alignment shapes, fractional ranks, permissions
 - Styles vocabulary (`StyleKey`, `TextStyle`, `FontRef`)
