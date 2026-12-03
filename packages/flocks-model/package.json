@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "The document model shared by Flocks Writer and Flocks Publisher: segments × languages, 3md v0.2, lists, styles, and the CommonMark body conversion.",
+  "description": "The document model shared by Flocks Writer and Flocks Press: segments × languages, 3md v0.2, lists, styles, and the CommonMark body conversion.",
   "exports": {
     ".": "./src/index.ts",
     "./body": "./src/body/commonmark.ts"

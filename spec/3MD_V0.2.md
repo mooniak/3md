@@ -1,7 +1,7 @@
 # 3md v0.2: changes from v0.1
 
 Status: draft. Implemented in `packages/flocks-model/src/trimd/` (used by Flocks Writer
-and Flocks Publisher). Written in Flocks Writer (`docs/redesign/3MD_V0.2.md`) and moved here
+and Flocks Press). Written in Flocks Writer (`docs/redesign/3MD_V0.2.md`) and moved here
 on 2026-11-27. Several documents travel together in a 3md project container: see
 [PROJECT.md](PROJECT.md).
 

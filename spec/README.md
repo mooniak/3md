@@ -17,7 +17,7 @@ This is the canonical reference for implementing 3md parsers and tools.
 ### [3MD_V0.2.md](3MD_V0.2.md)
 3md v0.2, the changes from v0.1: any number of languages, frontmatter (`3md`, `source`,
 `title`), segment markers with stable ids and per-language state, `{{todo}}`, and the rules for
-`~`. Implemented in `packages/flocks-model` (Flocks Writer and Flocks Publisher).
+`~`. Implemented in `packages/flocks-model` (Flocks Writer and Flocks Press).
 
 ### [PROJECT.md](PROJECT.md)
 The 3md project container v0.1: several 3md documents in order, as one `.3mdz` file

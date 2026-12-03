@@ -1,7 +1,7 @@
 # @mooniak/flocks-model
 
 The document model shared by **Flocks Writer** (`mooniak/tritext-content-hub`) and
-**Flocks Publisher** (`mooniak/akurubookpress`). One implementation, used by both apps.
+**Flocks Press** (`mooniak/flocks-press`). One implementation, used by both apps.
 
 - Domain types: documents, segments (the unit of alignment), variants (one language's
   text for one segment), sync state, workflow
@@ -27,7 +27,7 @@ Neither app installs this from npm. Each one **vendors a pinned commit** with it
 | App | Vendored into | What |
 | --- | --- | --- |
 | Flocks Writer | `src/model/` | everything under `src/` (tests and fixtures too) |
-| Flocks Publisher | `src/flocks-model/` | the library and the sample corpus, not the tests |
+| Flocks Press | `src/flocks-model/` | the library and the sample corpus, not the tests |
 
 **To change the model:** edit it here, run `npm test`, commit, then re-sync each app
 (`npm run sync:flocks-model -- --ref <commit>`).

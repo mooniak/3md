@@ -2,7 +2,7 @@
 
 Status: draft (2026-11-27). Implemented in `packages/flocks-model/src/trimd/project.ts`
 (`readProject3mdz`, `writeProject3mdz`) and `exportDocument.ts` (`documentToTrimd`).
-Written by Flocks Writer's project export; read by Flocks Publisher's import.
+Written by Flocks Writer's project export; read by Flocks Press's import.
 
 A **3md project** is several 3md documents (v0.2, [3MD_V0.2.md](3MD_V0.2.md)) that belong
 together, in order: the chapters of a book, the pages of a site. The container carries them
