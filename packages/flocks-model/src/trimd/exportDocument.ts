@@ -1,5 +1,5 @@
 /**
- * A loaded document (database view: revisions, bases) as a 3md document for an export meant
+ * A loaded document (database view: revisions, bases) as a Multilingual Markdown document for an export meant
  * to be read back in, by the same app or another (`spec/PROJECT.md` §3): every segment keeps its
  * id, translations behind their source are flagged `stale`, and the frontmatter says which
  * document and project it is, when it was exported, and (optionally) its stylesheet.
@@ -75,7 +75,7 @@ export interface ExportDocumentOptions {
 
 const blank = (): TrimdVariant => ({ body: "", omitted: false, workflow: "draft", stale: false, origin: "human" });
 
-/** Attributes 3md carries. Length limits are an editing rule of the app, not part of the text. */
+/** Attributes MLMD carries. Length limits are an editing rule of the app, not part of the text. */
 function portableAttrs(attrs: SegmentAttrs): SegmentAttrs {
   const { limits: _limits, ...rest } = attrs;
   return rest;
@@ -126,9 +126,9 @@ export function documentToTrimd(doc: ExportDocumentInput, options: ExportDocumen
 
 /**
  * A file name for an export: the title (any script), without characters file systems refuse or
- * bidi controls that could disguise the extension. `<title>.3md` by default.
+ * bidi controls that could disguise the extension. `<title>.mlmd` by default.
  */
-export function exportFileName(title: string, ext = ".3md"): string {
+export function exportFileName(title: string, ext = ".mlmd"): string {
   // eslint-disable-next-line no-control-regex
   let base = title.replace(/[\\/:*?"<>|\u0000-\u001F\u007F]/g, "-").replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "");
   base = base.replace(/\s+/g, " ").trim();

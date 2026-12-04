@@ -1,7 +1,8 @@
 /**
- * The 3md project container v0.1 (`spec/PROJECT.md`): several 3md documents that belong
- * together, in order, as one `.3mdz` file. A ZIP with `project.json` at the root and
- * `documents/<document-id>.3md`, one per document.
+ * The Multilingual Markdown project container v0.1 (`spec/PROJECT.md`; formerly the 3md project
+ * container): several MLMD documents that belong together, in order, as one `.mlmdz` file. A ZIP
+ * with `project.json` at the root and `documents/<document-id>.mlmd`, one per document. Containers
+ * written before the rename (`.3mdz`, `"3md-project"`, `documents/<id>.3md`) are read the same way.
  *
  * Framework-free: runs in browsers, webviews and Node (the ZIP code uses the platform's
  * `CompressionStream` / `DecompressionStream`).
@@ -17,8 +18,17 @@ import type { ParseResult, TrimdDocument } from "./types";
 /** The container version this code writes. Readers accept any `0.x`; a newer major is refused. */
 export const PROJECT_FORMAT_VERSION = "0.1";
 
-/** The file extension of a 3md project container. */
-export const PROJECT_EXTENSION = ".3mdz";
+/** The file extension of a Multilingual Markdown project container. */
+export const PROJECT_EXTENSION = ".mlmdz";
+
+/** The extension of containers written before the rename; readers accept it. */
+export const LEGACY_PROJECT_EXTENSION = ".3mdz";
+
+/** The manifest key that holds the container version. */
+export const PROJECT_VERSION_KEY = "mlmd-project";
+
+/** The version key of manifests written before the rename; readers accept it. */
+export const LEGACY_PROJECT_VERSION_KEY = "3md-project";
 
 /** The manifest's name inside the container. */
 export const PROJECT_MANIFEST = "project.json";
@@ -26,15 +36,15 @@ export const PROJECT_MANIFEST = "project.json";
 export interface TrimdProjectEntry {
   /** Document id (`[A-Za-z0-9_-]+`), the same as the document's `document` frontmatter key */
   id: string;
-  /** Path of the document inside the container: `documents/<id>.3md` */
+  /** Path of the document inside the container: `documents/<id>.mlmd` (`.3md` in older containers) */
   path: string;
   /** Per-language document title */
   title: Record<LangCode, string>;
 }
 
 export interface TrimdProjectManifest {
-  /** Container format version, `"0.1"` */
-  "3md-project": string;
+  /** Container format version, `"0.1"` (read from `"3md-project"` in older containers) */
+  "mlmd-project": string;
   id: string;
   title: string;
   /** The project's languages, in its column order */
@@ -54,7 +64,7 @@ export interface TrimdProject {
 }
 
 /** Where a document lives inside the container. */
-export const projectDocumentPath = (documentId: string) => `documents/${documentId}.3md`;
+export const projectDocumentPath = (documentId: string) => `documents/${documentId}.mlmd`;
 
 const MAJOR = Number(PROJECT_FORMAT_VERSION.split(".")[0]);
 const VERSION = /^(\d+)\.(\d+)$/;
@@ -73,12 +83,13 @@ const safePath = (p: string) => p !== "" && !p.startsWith("/") && !p.includes("\
 function readManifest(value: unknown): TrimdProjectManifest {
   if (!isRecord(value)) fail("project.json must be a JSON object.");
   const m = value as Record<string, unknown>;
-  const version = m["3md-project"];
-  if (typeof version !== "string") fail('project.json has no "3md-project" version, so it isn\'t a 3md project.');
+  const key = PROJECT_VERSION_KEY in m ? PROJECT_VERSION_KEY : LEGACY_PROJECT_VERSION_KEY;
+  const version = m[key];
+  if (typeof version !== "string") fail(`project.json has no "${PROJECT_VERSION_KEY}" version, so it isn't a Multilingual Markdown project.`);
   const parsed = VERSION.exec(version as string);
-  if (!parsed) fail(`project.json has an unreadable "3md-project" version "${String(version)}".`);
+  if (!parsed) fail(`project.json has an unreadable "${key}" version "${String(version)}".`);
   if (Number(parsed![1]) > MAJOR) {
-    fail(`This project was written in 3md project format ${version as string}, which is newer than this app reads (${PROJECT_FORMAT_VERSION}). Update the app to open it.`);
+    fail(`This project was written in Multilingual Markdown project format ${version as string}, which is newer than this app reads (${PROJECT_FORMAT_VERSION}). Update the app to open it.`);
   }
   if (typeof m.id !== "string" || m.id === "") fail('project.json has no project "id".');
   if (typeof m.title !== "string") fail('project.json has no "title".');
@@ -101,7 +112,7 @@ function readManifest(value: unknown): TrimdProjectManifest {
   });
 
   return {
-    "3md-project": version as string,
+    "mlmd-project": version as string,
     id: m.id as string,
     title: m.title as string,
     langs: m.langs as string[],
@@ -115,14 +126,15 @@ async function readEntries(bytes: Uint8Array, include: (name: string) => boolean
   try {
     return await unzip(bytes, { include });
   } catch (e) {
-    if (e instanceof NotAZipError) throw new Error(`This isn't a 3md project (${PROJECT_EXTENSION}): ${e.message}.`);
-    if (e instanceof ZipLimitError) throw new Error(`This 3md project can't be read: ${e.message}.`);
+    if (e instanceof NotAZipError) throw new Error(`This isn't a Multilingual Markdown project (${PROJECT_EXTENSION}): ${e.message}.`);
+    if (e instanceof ZipLimitError) throw new Error(`This Multilingual Markdown project can't be read: ${e.message}.`);
     throw e;
   }
 }
 
 /**
- * Read a `.3mdz` container: the manifest, then each document it lists, parsed with `parse3md`.
+ * Read a `.mlmdz` container (or a legacy `.3mdz` one): the manifest, then each document it lists,
+ * parsed with `parse3md`.
  *
  * Throws an `Error` with a readable message when the file isn't a container this code can read:
  * not a ZIP, no `project.json`, a malformed manifest, a newer major version, or a listed document
@@ -132,7 +144,7 @@ async function readEntries(bytes: Uint8Array, include: (name: string) => boolean
 export async function readProject3mdz(bytes: Uint8Array): Promise<TrimdProject> {
   const head = await readEntries(bytes, (name) => name === PROJECT_MANIFEST);
   const raw = head.get(PROJECT_MANIFEST);
-  if (!raw) fail(`This isn't a 3md project: it has no ${PROJECT_MANIFEST}.`);
+  if (!raw) fail(`This isn't a Multilingual Markdown project: it has no ${PROJECT_MANIFEST}.`);
   let json: unknown;
   try {
     json = JSON.parse(new TextDecoder().decode(raw));
@@ -169,11 +181,11 @@ export async function readProject3mdz(bytes: Uint8Array): Promise<TrimdProject> 
 }
 
 /**
- * Write a `.3mdz` container. `documents` holds every document the manifest lists, by id; each is
+ * Write a `.mlmdz` container. `documents` holds every document the manifest lists, by id; each is
  * written with markers (`serialize3md`), at the entry's path. The manifest is written as given,
- * with `"3md-project"` set to `PROJECT_FORMAT_VERSION`.
+ * with `"mlmd-project"` set to `PROJECT_FORMAT_VERSION`.
  *
- * Throws when an entry's id isn't a valid document id, its path isn't `documents/<id>.3md`, a
+ * Throws when an entry's id isn't a valid document id, its path isn't `documents/<id>.mlmd`, a
  * listed document is missing, or a document isn't listed.
  */
 export async function writeProject3mdz(manifest: TrimdProjectManifest, documents: Record<string, TrimdDocument>): Promise<Uint8Array> {
@@ -189,7 +201,7 @@ export async function writeProject3mdz(manifest: TrimdProjectManifest, documents
   if (!manifest.langs.includes(manifest.source)) fail(`The source language "${manifest.source}" isn't one of the project's languages.`);
 
   const written: TrimdProjectManifest = {
-    "3md-project": PROJECT_FORMAT_VERSION,
+    "mlmd-project": PROJECT_FORMAT_VERSION,
     id: manifest.id,
     title: manifest.title,
     langs: manifest.langs,

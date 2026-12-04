@@ -6,9 +6,12 @@ The document model shared by **Flocks Writer** (`mooniak/tritext-content-hub`) a
 - Domain types: documents, segments (the unit of alignment), variants (one language's
   text for one segment), sync state, workflow
 - Language registry (BCP-47 tag, name, script, direction)
-- 3md v0.2 parser, serializer and validator (`trimd`); see `../../spec/3MD_V0.2.md`
-- The 3md project container (`.3mdz`, `../../spec/PROJECT.md`): `trimd.readProject3mdz`,
-  `trimd.writeProject3mdz`, and `trimd.documentToTrimd` for exports meant for re-import
+- Multilingual Markdown (MLMD, formerly 3md) v0.2 parser, serializer and validator (`trimd`;
+  the name is kept from the 3md days); see `../../spec/SPEC.md`. Writes `mlmd: "0.2"`, reads
+  `mlmd`, the legacy `3md` key, and 0.1 files (no key)
+- The Multilingual Markdown project container (`.mlmdz`, legacy `.3mdz`; `../../spec/PROJECT.md`):
+  `trimd.readProject3mdz`, `trimd.writeProject3mdz`, and `trimd.documentToTrimd` for exports
+  meant for re-import
 - List numbering, including each language's own letters
 - Sections, alignment shapes, fractional ranks, permissions
 - Styles vocabulary (`StyleKey`, `TextStyle`, `FontRef`)
@@ -32,8 +35,9 @@ Neither app installs this from npm. Each one **vendors a pinned commit** with it
 **To change the model:** edit it here, run `npm test`, commit, then re-sync each app
 (`npm run sync:flocks-model -- --ref <commit>`).
 
-`src/__fixtures__/samples/` is the shared conformance corpus: real 3md documents that
-both apps must read the same way.
+`src/__fixtures__/samples/` is the shared conformance corpus: real Multilingual Markdown
+documents that both apps must read the same way (written before the rename, so they carry the
+legacy `3md: "0.2"` key).
 
 ## Develop
 

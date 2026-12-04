@@ -1,5 +1,5 @@
 /**
- * The shared conformance corpus: real 3md documents both apps must read the same way.
+ * The shared conformance corpus: real Multilingual Markdown (formerly 3md) documents both apps must read the same way.
  * Test-only; never imported by the library itself.
  */
 import basic from "../__fixtures__/samples/basic.3md?raw";

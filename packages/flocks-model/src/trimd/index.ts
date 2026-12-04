@@ -12,9 +12,12 @@ export {
   type ExportVariantInput,
 } from "./exportDocument";
 export {
+  LEGACY_PROJECT_EXTENSION,
+  LEGACY_PROJECT_VERSION_KEY,
   PROJECT_EXTENSION,
   PROJECT_FORMAT_VERSION,
   PROJECT_MANIFEST,
+  PROJECT_VERSION_KEY,
   projectDocumentPath,
   readProject3mdz,
   writeProject3mdz,

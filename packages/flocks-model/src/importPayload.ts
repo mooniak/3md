@@ -1,5 +1,5 @@
 /**
- * Build `insert_segments` payloads from a 3md document, for loading converted
+ * Build `insert_segments` payloads from a Multilingual Markdown document, for loading converted
  * legacy content into the database. Pure: no Supabase, no I/O.
  *
  * Choices made here:

@@ -146,15 +146,15 @@ describe("documentToTrimd", () => {
 
 describe("exportFileName", () => {
   it("keeps any script and drops what file systems refuse", () => {
-    expect(exportFileName("ලංකා දිවයිනේ ලිපි")).toBe("ලංකා දිවයිනේ ලිපි.3md");
-    expect(exportFileName('A/B: "c"?')).toBe("A-B- -c--.3md");
-    expect(exportFileName("..hidden.. ")).toBe("hidden.3md");
-    expect(exportFileName("evil‮dm3.exe")).toBe("evildm3.exe.3md");
-    expect(exportFileName("   ", ".3mdz")).toBe("Untitled.3mdz");
+    expect(exportFileName("ලංකා දිවයිනේ ලිපි")).toBe("ලංකා දිවයිනේ ලිපි.mlmd");
+    expect(exportFileName('A/B: "c"?')).toBe("A-B- -c--.mlmd");
+    expect(exportFileName("..hidden.. ")).toBe("hidden.mlmd");
+    expect(exportFileName("evil‮dm3.exe")).toBe("evildm3.exe.mlmd");
+    expect(exportFileName("   ", ".mlmdz")).toBe("Untitled.mlmdz");
   });
 });
 
-describe("3md project container", () => {
+describe("Multilingual Markdown project container", () => {
   function project(): { manifest: TrimdProjectManifest; documents: Record<string, TrimdDocument> } {
     const documents: Record<string, TrimdDocument> = {};
     for (const { id, text } of SAMPLES) documents[id] = documentToTrimd(asLoaded(text, id), { exported: EXPORTED });
@@ -162,7 +162,7 @@ describe("3md project container", () => {
     const order = ["doc-letters", "doc-basic", "doc-harbour"];
     return {
       manifest: {
-        "3md-project": PROJECT_FORMAT_VERSION,
+        "mlmd-project": PROJECT_FORMAT_VERSION,
         id: "proj-1",
         title: "Samples",
         langs: ["si", "ta", "en"],
@@ -192,23 +192,39 @@ describe("3md project container", () => {
     const write = (manifest: unknown) => zip([{ name: "project.json", data: JSON.stringify(manifest) }]);
     const { manifest } = project();
     const empty = { ...manifest, documents: [] };
-    await expect(readProject3mdz(await write({ ...empty, "3md-project": "1.0" }))).rejects.toThrow(
+    await expect(readProject3mdz(await write({ ...empty, "mlmd-project": "1.0" }))).rejects.toThrow(
       /newer than this app reads \(0\.1\)\. Update the app/
     );
-    await expect(readProject3mdz(await write({ ...empty, "3md-project": "0.7", future: true }))).resolves.toMatchObject({ documents: [] });
-    await expect(readProject3mdz(await write({ ...empty, "3md-project": "one" }))).rejects.toThrow(/unreadable "3md-project" version/);
+    await expect(readProject3mdz(await write({ ...empty, "mlmd-project": "0.7", future: true }))).resolves.toMatchObject({ documents: [] });
+    await expect(readProject3mdz(await write({ ...empty, "mlmd-project": "one" }))).rejects.toThrow(/unreadable "mlmd-project" version/);
+  });
+
+  it("reads a container written before the rename (\"3md-project\", documents/<id>.3md, 3md: \"0.2\")", async () => {
+    const { manifest, documents } = project();
+    const { "mlmd-project": version, ...rest } = manifest;
+    const old = { "3md-project": version, ...rest, documents: rest.documents.map((d) => ({ ...d, path: `documents/${d.id}.3md` })) };
+    const bytes = await zip([
+      { name: "project.json", data: JSON.stringify(old) },
+      ...old.documents.map((d) => ({ name: d.path, data: serialize3md(documents[d.id]).replace('mlmd: "0.2"', '3md: "0.2"') })),
+    ]);
+    const read = await readProject3mdz(bytes);
+    expect(read.manifest).toEqual({ ...manifest, documents: old.documents });
+    for (const { entry, result } of read.documents) {
+      expect(result.issues.filter((i) => i.severity === "error")).toEqual([]);
+      expect(result.document).toEqual(documents[entry.id]);
+    }
   });
 
   it("refuses an archive without project.json, and a file that isn't a ZIP", async () => {
     const bytes = await zip([{ name: "documents/a.3md", data: BASIC_SAMPLE }]);
     await expect(readProject3mdz(bytes)).rejects.toThrow(/it has no project\.json/);
-    await expect(readProject3mdz(new TextEncoder().encode(BASIC_SAMPLE))).rejects.toThrow(/isn't a 3md project \(\.3mdz\)/);
+    await expect(readProject3mdz(new TextEncoder().encode(BASIC_SAMPLE))).rejects.toThrow(/isn't a Multilingual Markdown project \(\.mlmdz\)/);
   });
 
   it("refuses a manifest that lists a missing document or a path outside the archive", async () => {
     const { manifest } = project();
     const missing = await zip([{ name: "project.json", data: JSON.stringify(manifest) }]);
-    await expect(readProject3mdz(missing)).rejects.toThrow(/lists documents\/doc-letters\.3md, but the file isn't in it/);
+    await expect(readProject3mdz(missing)).rejects.toThrow(/lists documents\/doc-letters\.mlmd, but the file isn't in it/);
     const escape = { ...manifest, documents: [{ id: "x", path: "../x.3md", title: {} }] };
     await expect(readProject3mdz(await zip([{ name: "project.json", data: JSON.stringify(escape) }]))).rejects.toThrow(/needs a "path" inside the container/);
   });
@@ -219,13 +235,13 @@ describe("3md project container", () => {
     const text = serialize3md({ ...documents["doc-basic"], meta: { ...documents["doc-basic"].meta, document: "someone-else" } });
     const bytes = await zip([
       { name: "project.json", data: JSON.stringify(one) },
-      { name: "documents/doc-basic.3md", data: text },
+      { name: "documents/doc-basic.mlmd", data: text },
     ]);
     const read = await readProject3mdz(bytes);
     expect(read.documents[0].result.issues.map((i) => i.code)).toContain("project-document-id");
   });
 
-  it("writes only what the manifest lists, at documents/<id>.3md", async () => {
+  it("writes only what the manifest lists, at documents/<id>.mlmd", async () => {
     const { manifest, documents } = project();
     await expect(writeProject3mdz({ ...manifest, documents: manifest.documents.slice(1) }, documents)).rejects.toThrow(/isn't listed/);
     await expect(writeProject3mdz(manifest, { "doc-basic": documents["doc-basic"] })).rejects.toThrow(/listed but wasn't given/);
