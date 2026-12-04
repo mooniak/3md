@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 /**
- * CLI tool for 3md parser
- * Usage: 3md-split <input.3md> [output-basename]
+ * CLI tool for the 3md 0.1 parser (Multilingual Markdown's first version)
+ * Usage: 3md-split <input.mlmd|input.3md> [output-basename]
  */
 
 import { readFileSync, writeFileSync } from 'fs';
@@ -13,9 +13,10 @@ async function main() {
   const args = process.argv.slice(2);
 
   if (args.length === 0) {
-    console.error('Usage: 3md-split <input.3md> [output-basename]');
+    console.error('Usage: 3md-split <input.mlmd|input.3md> [output-basename]');
     console.error('');
     console.error('Examples:');
+    console.error('  3md-split document.mlmd');
     console.error('  3md-split document.3md');
     console.error('  3md-split document.3md output');
     process.exit(1);
@@ -25,7 +26,7 @@ async function main() {
   const baseName =
     args[1] ||
     basename(inputPath)
-      .replace(/\.3md$/, '')
+      .replace(/\.(mlmd|3md)$/, '')
       .replace(/\.md$/, '');
 
   console.log(`Reading: ${inputPath}`);
