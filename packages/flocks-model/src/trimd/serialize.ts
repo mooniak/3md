@@ -15,8 +15,9 @@ import { LEGACY_VERSION_KEY, TRIMD_VERSION, VERSION_KEY, type TrimdDocument, typ
 export interface SerializeOptions {
   /**
    * Write segment markers (ids, workflow, stale flags). Default true.
-   * Without markers the output is plain v0.1-style text: readable, but ids,
-   * states and multi-paragraph `raw` segments do not survive a round trip.
+   * Without markers the output is plain v0.1-style text: readable, but ids and
+   * states do not survive a round trip. Markers that carry structure are still
+   * written: tabs, `kind=raw` and `span` segments, and the segment after those.
    */
   markers?: boolean;
 }
@@ -205,6 +206,7 @@ export function serialize3md(doc: TrimdDocument, options: SerializeOptions = {})
   const out = ["---", stringifyYaml(frontmatter).trimEnd(), "---", `{{langs|${doc.langs.join("|")}}}`];
 
   let prev: { kind: SegmentKind; inline: boolean } | null = null;
+  let afterRegion = false;
   for (const seg of doc.segments) {
     const written = segmentText(seg, doc.langs);
     const { inline } = written;
@@ -212,8 +214,12 @@ export function serialize3md(doc: TrimdDocument, options: SerializeOptions = {})
     const tight =
       prev?.kind === "list_item" && seg.kind === "list_item" && (markers || (prev.inline && inline));
     if (!tight) out.push("");
-    // A tab block is only a tab because of its marker, so it keeps one even without markers.
-    if (markers || seg.kind === "tab") out.push(markerLine(seg, text, doc.langs));
+    // Some markers carry structure, so they are written even without markers (SPEC.md §8.8): a tab
+    // block is only a tab because of its marker, and a raw or span segment runs to the next marker,
+    // so it and the segment after it keep theirs.
+    const region = regionToken(seg) !== null;
+    if (markers || seg.kind === "tab" || region || afterRegion) out.push(markerLine(seg, text, doc.langs));
+    afterRegion = region;
     out.push(text);
     prev = { kind: seg.kind, inline };
   }

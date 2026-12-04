@@ -266,10 +266,13 @@ describe("serialize3md", () => {
 
   it("can write plain v0.1-style output without markers", () => {
     const text = serialize3md(rich, { markers: false });
-    expect(text).not.toContain("<!--");
-    const { document } = parse3md(text, { idFactory: ids() });
+    // Only the markers that carry structure: the raw segment's, and the next segment's, where the raw region ends.
+    expect(text.match(/<!--.*-->/g)).toEqual(["<!-- @raw kind=raw -->", "<!-- @mono-tilde mono -->"]);
+    const { document, issues } = parse3md(text, { idFactory: ids() });
+    expect(issues).toEqual([]);
     expect(document.segments.find((s) => s.kind === "heading")?.variants.en.body).toBe("Colombo");
     expect(document.segments.filter((s) => s.kind === "list_item")).toHaveLength(5);
+    expect(document.segments.find((s) => s.id === "raw")).toEqual(rich.segments.find((s) => s.id === "raw"));
   });
 });
 

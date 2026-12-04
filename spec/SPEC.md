@@ -645,9 +645,9 @@ reads correctly, but its ids change from one reading to the next. A writer that 
 states to survive (an export meant to be read back, [PROJECT.md §3](PROJECT.md)) writes a marker
 on every segment.
 
-A writer that writes without markers MUST still write `kind=tab` markers: nothing else marks a
-tab. `kind=raw` and `span` segments need their markers too; a writer that leaves them out (the
-reference writer's marker-less output does) accepts that those segments read back differently.
+A writer that writes without markers MUST still write the markers that carry structure: a
+`kind=tab` marker (nothing else marks a tab), the `kind=raw` or `span` marker of a segment that
+needs one, and a marker on the segment after it, where the region ends (§8.5).
 
 ### 8.9 Markers and other HTML comments
 
