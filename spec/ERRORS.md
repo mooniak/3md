@@ -1,14 +1,53 @@
-# 3md Error Handling and Validation Guide
+# Multilingual Markdown Error Handling and Validation Guide
 
-**Version:** 0.1.0
+**Version:** 0.1.0, with notes for 0.2 (2026-12-04)
 **Date:** 2025-12-29
-**Related:** See [SPEC.md §8.4](SPEC.md#84-error-handling) for normative requirements
+**Related:** Normative requirements: [SPEC.md §13](SPEC.md#13-conformance) (0.2); for 0.1,
+[archive/SPEC-0.1.md §8.4](archive/SPEC-0.1.md#84-error-handling)
 
 ---
 
-## Validation Philosophy
+## Read This First: What Changed in 0.2
 
-3md adopts a **fail-fast** philosophy: parsers should detect errors early and provide clear, actionable error messages to help authors fix issues quickly.
+This guide was written for **3md 0.1**, the format's earlier name and version. In
+**Multilingual Markdown 0.2** two things changed that affect most of it:
+
+1. **Readers keep the text and report, instead of failing** ([SPEC.md §13.2](SPEC.md#132-readers)).
+   Apart from a missing language declaration, the errors below no longer stop parsing: the
+   reader keeps what it couldn't read as language-neutral text (or a `raw` segment) and reports
+   an issue with a line number, a severity and a code.
+2. **Any number of languages**, as lowercase BCP-47 tags ([SPEC.md §4](SPEC.md#4-language-declaration)).
+
+The 0.2 issue codes (`missing-langs`, `separator-count`, …) are listed, with their sections, in
+[SPEC.md §13.2 and §13.3](SPEC.md#13-conformance). How each 0.1 code below maps to 0.2:
+
+| 0.1 code | In 0.2 |
+|----------|--------|
+| E001 Missing language declaration | Still fatal: `missing-langs` |
+| E002 Invalid language codes | Any lowercase BCP-47 tag is valid; others: `invalid-lang`, dropped, the rest read |
+| E003 Wrong language count | **Gone**: one or more languages |
+| E004 Whitespace in declaration | Writers write none; readers MAY ignore spaces around the line |
+| E005 Mismatched variant count | Reported, text kept: `separator-count` (inline), `variant-count` (block form) |
+| E006 Language order inconsistency | Not checked |
+| E007 Mixed separators | **Gone**: block form wins, `~` inside a variant is text (§6.3) |
+| E008 Malformed YAML frontmatter | `frontmatter-invalid`, `frontmatter-unclosed`; the body is still read |
+| E009 Unclosed entity reference | Unchanged (a renderer's check) |
+| E010 Unsafe YAML construct | Frontmatter is read as plain data; other values left out (`frontmatter-value`) |
+| E011 Document size exceeded | Unchanged; the frontmatter has its own limit (`frontmatter-too-large`) |
+| E012 Invalid status value | `status:` is deprecated (`deprecated-status`); states are per segment, in markers |
+| E013 Reference-style links | Unchanged: not supported |
+| W001 Potential mono block ambiguity | Marker tokens `mono` / `multi` say it explicitly (§8.6) |
+| W002 Empty variant without marker | Write `{{todo}}` (not written yet) or `{{empty}}` (left out) (§7) |
+| W003, W004 Entities | Unchanged |
+| S001, S002 Style | Unchanged (informational) |
+
+The rest of this guide is the 0.1 text, kept for its examples and advice. Its section references (`SPEC-0.1 §…`) are to [archive/SPEC-0.1.md](archive/SPEC-0.1.md).
+
+---
+
+## Validation Philosophy (0.1)
+
+3md 0.1 adopted a **fail-fast** philosophy: parsers should detect errors early and provide clear, actionable error messages to help authors fix issues quickly. (0.2 keeps the clear messages and drops the failing: see above.)
 
 ### Core Principles
 
@@ -51,7 +90,7 @@ All errors are assigned codes for consistent identification and handling:
 
 ### E001: Missing Language Declaration
 
-**Defined in:** SPEC.md §2.3
+**Defined in:** SPEC-0.1 §2.3
 
 **Invalid Example:**
 ```
@@ -67,7 +106,7 @@ Content here.
 # Heading without {{langs}} declaration
 ^
 
-Every 3md document must begin with a language declaration (after optional frontmatter).
+Every document must begin with a language declaration (after optional frontmatter).
 
 Suggested fix:
 {{langs|si|ta|en}}
@@ -77,13 +116,16 @@ Suggested fix:
 Content here.
 ```
 
-**Conformance:** Parsers MUST reject (SPEC.md §2.3)
+**Conformance:** Parsers MUST reject (SPEC-0.1 §2.3)
 
 ---
 
 ### E002: Invalid Language Codes
 
-**Defined in:** SPEC.md §2.3
+> In 0.2 any lowercase BCP-47 tag is valid (`si`, `dv`, `pt-br`); `zxx` is reserved.
+
+
+**Defined in:** SPEC-0.1 §2.3
 
 **Invalid Example:**
 ```
@@ -104,7 +146,7 @@ Suggested fix:
 {{langs|si|ta|en}}
 ```
 
-**Conformance:** Parsers MUST reject (SPEC.md §2.3)
+**Conformance:** Parsers MUST reject (SPEC-0.1 §2.3)
 
 **Implementation:**
 ```python
@@ -120,9 +162,12 @@ def validate_language_codes(codes: list[str]) -> None:
 
 ---
 
-### E003: Wrong Language Count
+### E003: Wrong Language Count (0.1 only)
 
-**Defined in:** SPEC.md §2.3
+> In 0.2 a document may declare any number of languages, one or more.
+
+
+**Defined in:** SPEC-0.1 §2.3
 
 **Invalid Example 1 (Too Few):**
 ```
@@ -160,13 +205,13 @@ Suggested fix:
 {{langs|si|ta|en}}
 ```
 
-**Conformance:** Parsers MUST reject (SPEC.md §2.3)
+**Conformance:** Parsers MUST reject (SPEC-0.1 §2.3)
 
 ---
 
 ### E004: Whitespace in Language Declaration
 
-**Defined in:** SPEC.md §2.3
+**Defined in:** SPEC-0.1 §2.3
 
 **Invalid Example 1 (Around Separators):**
 ```
@@ -204,13 +249,13 @@ Suggested fix:
 {{langs|si|ta|en}}
 ```
 
-**Conformance:** Parsers MUST reject (SPEC.md §2.3)
+**Conformance:** Parsers MUST reject (SPEC-0.1 §2.3)
 
 ---
 
 ### E005: Mismatched Variant Count
 
-**Defined in:** SPEC.md §8.2
+**Defined in:** SPEC-0.1 §8.2
 
 **Invalid Example:**
 ```
@@ -236,7 +281,7 @@ Suggested fix (option 2 - use {{empty}} marker):
 සිංහල පෙළ~தமிழ் உரை~{{empty}}
 ```
 
-**Conformance:** Parsers MUST reject (SPEC.md §8.2)
+**Conformance:** Parsers MUST reject (SPEC-0.1 §8.2)
 
 **Implementation:**
 ```python
@@ -252,7 +297,7 @@ def validate_variant_count(variants: list[str], langs: list[str]) -> None:
 
 ### E006: Language Order Inconsistency
 
-**Defined in:** SPEC.md §2.3
+**Defined in:** SPEC-0.1 §2.3
 
 **Invalid Example:**
 ```
@@ -276,15 +321,18 @@ Suggested fix:
 සිංහල පෙළ~தமிழ் உரை~English text
 ```
 
-**Conformance:** Parsers MUST reject if order can be detected (SPEC.md §2.3)
+**Conformance:** Parsers MUST reject if order can be detected (SPEC-0.1 §2.3)
 
 **Note:** This error may not be detectable for all content (e.g., numerical data, mixed-script content). Parsers SHOULD attempt detection using Unicode script analysis.
 
 ---
 
-### E007: Mixed Separators
+### E007: Mixed Separators (0.1 only)
 
-**Defined in:** SPEC.md §4.4
+> In 0.2 this is not an error: a chunk with `෴` lines is in block form, and `~` inside a variant is text.
+
+
+**Defined in:** SPEC-0.1 §4.4
 
 **Invalid Example:**
 ```
@@ -317,13 +365,13 @@ Suggested fix (option 2 - use block only):
 English text
 ```
 
-**Conformance:** Parsers MUST reject (SPEC.md §4.4)
+**Conformance:** Parsers MUST reject (SPEC-0.1 §4.4)
 
 ---
 
 ### E008: Malformed YAML Frontmatter
 
-**Defined in:** SPEC.md §2.2
+**Defined in:** SPEC-0.1 §2.2
 
 **Invalid Example:**
 ```yaml
@@ -350,13 +398,13 @@ project:
 ---
 ```
 
-**Conformance:** Parsers MUST reject (SPEC.md §2.2)
+**Conformance:** Parsers MUST reject (SPEC-0.1 §2.2)
 
 ---
 
 ### E009: Unclosed Entity Reference
 
-**Defined in:** SPEC.md §5.8
+**Defined in:** SPEC-0.1 §5.8
 
 **Invalid Example:**
 ```
@@ -376,13 +424,13 @@ Suggested fix:
 [[Geoffrey Bawa|ජෙෆ්රි බාවා]]
 ```
 
-**Conformance:** Parsers MUST reject (SPEC.md §5.8)
+**Conformance:** Parsers MUST reject (SPEC-0.1 §5.8)
 
 ---
 
 ### E010: Unsafe YAML Construct
 
-**Defined in:** SPEC.md §11.1
+**Defined in:** SPEC-0.1 §11.1
 
 **Invalid Example:**
 ```yaml
@@ -405,7 +453,7 @@ Only basic YAML types are allowed (strings, numbers, lists, maps).
 Security risk: Code execution vulnerability
 ```
 
-**Conformance:** Parsers MUST reject (SPEC.md §11.1)
+**Conformance:** Parsers MUST reject (SPEC-0.1 §11.1)
 
 **Implementation:**
 ```python
@@ -426,7 +474,7 @@ def safe_load_frontmatter(yaml_text: str) -> dict:
 
 ### E011: Document Size Exceeded
 
-**Defined in:** SPEC.md §11.2
+**Defined in:** SPEC-0.1 §11.2
 
 **Invalid Example:**
 ```
@@ -444,7 +492,7 @@ Large documents may cause performance issues or denial-of-service.
 Consider splitting into multiple files.
 ```
 
-**Conformance:** Parsers SHOULD implement size limits (SPEC.md §11.2)
+**Conformance:** Parsers SHOULD implement size limits (SPEC-0.1 §11.2)
 
 **Recommended Limits:**
 - Document size: 10 MB
@@ -453,9 +501,12 @@ Consider splitting into multiple files.
 
 ---
 
-### E012: Invalid Status Value
+### E012: Invalid Status Value (0.1 only)
 
-**Defined in:** SPEC.md §7.2
+> In 0.2 the document-level `status:` key is deprecated; workflow state, `stale` and `machine` are per segment, in markers.
+
+
+**Defined in:** SPEC-0.1 §7.2
 
 **Invalid Example:**
 ```yaml
@@ -484,7 +535,7 @@ status:
   en: source
 ```
 
-**Conformance:** Parsers MUST reject (SPEC.md §7.2)
+**Conformance:** Parsers MUST reject (SPEC-0.1 §7.2)
 
 **Valid status values:**
 - `source`: Authoritative content
@@ -497,7 +548,7 @@ status:
 
 ### E013: Reference-Style Links Not Supported
 
-**Defined in:** SPEC.md §5.7.5
+**Defined in:** SPEC-0.1 §5.7.5
 
 **Invalid Example:**
 ```
@@ -515,7 +566,7 @@ See [documentation][ref] for details.
 See [documentation][ref] for details.
                    ^^^^^
 
-Reference-style links ([text][ref] with [ref]: url) are not supported in 3md
+Reference-style links ([text][ref] with [ref]: url) are not supported in Multilingual Markdown
 due to syntax conflict with entity references [[entity-id]].
 
 Suggested fix (option 1 - inline link):
@@ -532,7 +583,7 @@ entities:
 See [[docs|documentation]] for details.
 ```
 
-**Conformance:** Parsers MUST reject (SPEC.md §5.7.5)
+**Conformance:** Parsers MUST reject (SPEC-0.1 §5.7.5)
 
 ---
 
@@ -540,7 +591,7 @@ See [[docs|documentation]] for details.
 
 ### W001: Potential Mono Block Ambiguity
 
-**Defined in:** SPEC.md §3.3
+**Defined in:** SPEC-0.1 §3.3
 
 **Example:**
 ```
@@ -567,7 +618,7 @@ Suggested fix for incomplete translation:
 සිංහල පෙළ පමණි.~{{empty}}~{{empty}}
 ```
 
-**Conformance:** Parsers SHOULD warn (SPEC.md §8.4)
+**Conformance:** Parsers SHOULD warn (SPEC-0.1 §8.4)
 
 **Implementation:**
 ```python
@@ -602,7 +653,7 @@ def check_mono_ambiguity(content: str) -> bool:
 
 ### W002: Empty Variant Without Marker
 
-**Defined in:** SPEC.md §8.3
+**Defined in:** SPEC-0.1 §8.3
 
 **Example:**
 ```
@@ -625,7 +676,7 @@ Suggested fix:
 සිංහල පෙළ.~{{empty}}~English text.
 ```
 
-**Conformance:** Parsers SHOULD warn (SPEC.md §8.4)
+**Conformance:** Parsers SHOULD warn (SPEC-0.1 §8.4)
 
 **Note:** See [The {{empty}} Marker](#the-empty-marker) section for details.
 
@@ -633,7 +684,7 @@ Suggested fix:
 
 ### W003: Undefined Entity Reference
 
-**Defined in:** SPEC.md §5.8
+**Defined in:** SPEC-0.1 §5.8
 
 **Example:**
 ```
@@ -662,13 +713,13 @@ entities:
 ---
 ```
 
-**Conformance:** Parsers SHOULD warn (SPEC.md §8.4)
+**Conformance:** Parsers SHOULD warn (SPEC-0.1 §8.4)
 
 ---
 
 ### W004: Unused Entity Definition
 
-**Defined in:** SPEC.md §7.3
+**Defined in:** SPEC-0.1 §7.3
 
 **Example:**
 ```yaml
@@ -697,7 +748,7 @@ entities:
 Entity 'unused-entity' defined in frontmatter but never referenced in document.
 ```
 
-**Conformance:** Parsers SHOULD warn (SPEC.md §8.4)
+**Conformance:** Parsers SHOULD warn (SPEC-0.1 §8.4)
 
 ---
 
@@ -883,9 +934,9 @@ variants = {
 
 ---
 
-## Conformance Requirements
+## Conformance Requirements (0.1)
 
-Based on SPEC.md §10 and RFC 2119:
+Based on 3md 0.1 §10 and RFC 2119. For 0.2, see [SPEC.md §13](SPEC.md#13-conformance).
 
 ### Parsers MUST (Critical Requirements)
 
@@ -1080,7 +1131,7 @@ interface ParseError {
 
 ## Validation Checklist for Implementers
 
-When implementing a 3md parser, ensure:
+When implementing a 3md 0.1 parser, ensure (for 0.2, follow [SPEC.md §13](SPEC.md#13-conformance) instead):
 
 - [ ] All E001-E013 errors are detected and rejected
 - [ ] Error messages include line numbers
@@ -1097,6 +1148,6 @@ When implementing a 3md parser, ensure:
 
 ---
 
-**Last Updated:** 2025-12-29
-**Maintainers:** TriText Team
+**Last Updated:** 2026-12-04 (notes for 0.2); 2025-12-29
+**Maintainers:** Mooniak
 **See Also:** [SPEC.md](SPEC.md), [IMPLEMENTATION.md](IMPLEMENTATION.md)
