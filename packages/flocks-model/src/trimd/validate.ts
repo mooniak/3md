@@ -5,7 +5,7 @@
 
 import { isValidLangCode, MONO_LANG } from "../languages";
 import { MAX_LIST_DEPTH } from "../lists";
-import { SEGMENT_KINDS, WORKFLOWS } from "../types";
+import { MAX_TAB_LEVEL, SEGMENT_KINDS, WORKFLOWS } from "../types";
 import { fenceOpen, parseMarker, SEGMENT_ID, startsConstruct } from "./scan";
 import { segmentText } from "./serialize";
 import type { TrimdDocument, TrimdIssue } from "./types";
@@ -14,7 +14,7 @@ const TOKEN = /^[^\s=]+$/;
 const TOKEN_VALUE = /^[^\s]*$/;
 const RESERVED = new Set(["kind", "stale", "machine", "mono", "multi", "span"]);
 /** Kinds whose text is a single block. Paragraph segments may hold several paragraphs. */
-const SINGLE_BLOCK_KINDS = new Set(["heading", "list_item", "quote"]);
+const SINGLE_BLOCK_KINDS = new Set(["heading", "list_item", "quote", "tab"]);
 
 export function validate3md(doc: TrimdDocument): TrimdIssue[] {
   const issues: TrimdIssue[] = [];
@@ -45,6 +45,12 @@ export function validate3md(doc: TrimdDocument): TrimdIssue[] {
     if (!SEGMENT_KINDS.includes(seg.kind)) err("bad-kind", `${where}: unknown kind "${seg.kind}"`);
 
     const keys = Object.keys(seg.variants);
+    if (seg.kind === "page_break" && keys.length) err("page-break-text", `${where}: a page break has no text`);
+    if (seg.kind === "tab") {
+      const level = seg.attrs.level ?? 1;
+      if (!(Number.isInteger(level) && level >= 1 && level <= MAX_TAB_LEVEL)) err("bad-tab-level", `${where}: tab level must be 1–${MAX_TAB_LEVEL}`);
+      if (keys.includes(MONO_LANG)) err("mono-tab", `${where}: a tab's title is written per language`);
+    }
     const mono = keys.includes(MONO_LANG);
     if (mono && keys.length > 1) err("mixed-mono", `${where}: a mono segment has only a "${MONO_LANG}" variant`);
     for (const key of keys) {
@@ -60,6 +66,9 @@ export function validate3md(doc: TrimdDocument): TrimdIssue[] {
       if (seg.kind === "heading" && v.body.includes("\n")) {
         err("multiline-heading", `${where} [${lang}]: heading text must be one line`);
       }
+      if (seg.kind === "tab" && v.body.includes("\n")) {
+        err("multiline-tab", `${where} [${lang}]: a tab title must be one line`);
+      }
     }
 
     // Text that would be read back as 3md structure (the serializer makes it literal, so it changes).
@@ -68,11 +77,11 @@ export function validate3md(doc: TrimdDocument): TrimdIssue[] {
       if (lines.some((l) => parseMarker(l))) err("marker-in-body", `${where}: a line of its text reads as a segment marker`);
       if (seg.kind !== "raw" && lines.some((l) => fenceOpen(l))) err("fence-in-body", `${where}: a line of its text opens a code fence`);
     }
-    // A line that starts a heading, list item, quote or code block can't stay in a paragraph, list item or quote row.
-    if (seg.kind === "paragraph" || seg.kind === "list_item" || seg.kind === "quote") {
+    // A line that starts a heading, list item, quote or code block can't stay in a paragraph, list item or quote block.
+    if (seg.kind === "paragraph" || seg.kind === "list_item" || seg.kind === "quote" || seg.kind === "tab") {
       for (const [lang, v] of Object.entries(seg.variants)) {
         const lines = v.body.split("\n");
-        const from = seg.kind === "paragraph" ? 0 : 1;
+        const from = seg.kind === "paragraph" || seg.kind === "tab" ? 0 : 1;
         if (lines.slice(from).some((l) => startsConstruct(l.trimStart()))) {
           err("block-in-body", `${where} [${lang}]: a line starts a heading, list item, quote or code block; use a "raw" segment`);
         }

@@ -8,14 +8,16 @@
 import { parse as parseYaml } from "yaml";
 import { isValidLangCode, MONO_LANG, type LangCode } from "../languages";
 import { isListDelim, isListFormat, MAX_LIST_DEPTH } from "../lists";
-import { WORKFLOWS, type SegmentAttrs, type SegmentKind, type Workflow } from "../types";
+import { MAX_TAB_LEVEL, WORKFLOWS, type SegmentAttrs, type SegmentKind, type Workflow } from "../types";
 import {
   EMPTY,
+  PAGEBREAK,
   TODO,
   closesFence,
   fenceOpen,
   findSeparators,
   isBlank,
+  isSeparatorLine,
   parseMarker,
   scanConstructs,
   splitAt,
@@ -46,7 +48,7 @@ export function randomSegmentId(): string {
 }
 
 const LANGS_LINE = /^\{\{langs((?:\|[^|{}]*)+)\}\}$/;
-const RESERVED_KEYS = new Set(["kind", "stale", "machine", "mono", "multi", "span"]);
+const RESERVED_KEYS = new Set(["kind", "stale", "machine", "mono", "multi", "span", "level"]);
 const LIST_KEYS = new Set(["list", "delim", "latin", "start"]);
 
 interface PendingMarker {
@@ -61,6 +63,8 @@ interface PendingMarker {
   machine: string[];
   /** Numbered list tokens (`list=`, `delim=`, `latin`, `start=`) */
   list: SegmentAttrs;
+  /** `kind=tab`: the tab's level (`level=2`, `level=3` for child tabs) */
+  level: number | null;
   extra: Record<string, string>;
 }
 
@@ -98,6 +102,7 @@ class BodyParser {
       stale: [],
       machine: [],
       list: {},
+      level: null,
       extra: {},
     };
     for (const [key, value] of marker.tokens) {
@@ -112,6 +117,7 @@ class BodyParser {
       else if (key === "latin" && value === null) p.list.latin = true;
       else if (key === "start" && value === "continue") p.list.start = "continue";
       else if (key === "start" && value !== null && /^\d{1,9}$/.test(value)) p.list.start = Number(value);
+      else if (key === "level" && value !== null && /^[1-9]$/.test(value)) p.level = Math.min(MAX_TAB_LEVEL, Number(value));
       else if (LIST_KEYS.has(key)) this.issue(line, "warning", "bad-marker-token", `Ignoring marker token "${key}${value === null ? "" : "=" + value}"`);
       else if (known.has(key) && value && (WORKFLOWS as readonly string[]).includes(value)) {
         p.workflows[key] = value as Workflow;
@@ -175,6 +181,16 @@ class BodyParser {
       while (this.usedIds.has(id));
     }
     this.usedIds.add(id);
+
+    if (p?.kind === "tab") {
+      // `kind=tab`: the line under the marker is the tab's title, written like a paragraph.
+      if (kind === "paragraph") {
+        kind = "tab";
+        attrs = p.level && p.level > 1 ? { level: p.level } : {};
+      } else {
+        this.issue(line, "warning", "bad-tab", `Marker @${p.marker.id} says kind=tab, but its text isn't a single title line; read as ${kind}`);
+      }
+    }
 
     if (kind === "list_item") {
       attrs = { ...attrs, depth: this.listDepth(indent) };
@@ -286,8 +302,26 @@ class BodyParser {
     return Object.fromEntries(this.langs.map((l, k) => [l, variants[k]]));
   }
 
+  /** A page break (`{{pagebreak}}` on a line of its own): a block with no variants. */
+  private pageBreak(line: number) {
+    this.listStack = [];
+    this.push("page_break", {}, 0, {}, line);
+  }
+
   /** A run of non-blank lines between blank lines and/or markers. */
   chunk(lines: string[], startLine: number) {
+    if (lines.some((l) => l === PAGEBREAK) && !lines.some(isSeparatorLine)) {
+      // Page breaks cut the chunk: the lines around them are read as chunks of their own.
+      let from = 0;
+      lines.forEach((l, k) => {
+        if (l !== PAGEBREAK) return;
+        if (k > from) this.chunk(lines.slice(from, k), startLine + from);
+        this.pageBreak(startLine + k);
+        from = k + 1;
+      });
+      if (from < lines.length) this.chunk(lines.slice(from), startLine + from);
+      return;
+    }
     const groups = splitVariantLines(lines);
     if (groups) {
       this.blockForm(groups, startLine, null);

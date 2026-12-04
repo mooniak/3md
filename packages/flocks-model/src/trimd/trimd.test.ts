@@ -207,6 +207,27 @@ describe("serialize3md", () => {
     expect(text).toContain("````txt\n```\nweird ``` fence\n෴\n\n````");
   });
 
+  it("round-trips underline, strikethrough, sub and superscript (block form for ~~)", () => {
+    const doc: TrimdDocument = {
+      version: "0.2",
+      langs: ["si", "en"],
+      sourceLang: "en",
+      title: {},
+      meta: {},
+      segments: [
+        seg("a", "paragraph", { si: v("<u>යටි</u> ~~කපා~~ H<sub>2</sub>O"), en: v("<u>Under</u> ~~struck~~ H<sub>2</sub>O") }),
+        seg("b", "heading", { si: v("x<sup>2</sup> <u>**ඔව්**</u>"), en: v("x<sup>2</sup> <u>**yes**</u>") }, { level: 2 }),
+      ],
+    };
+    const text = serialize3md(doc);
+    // `~~` rules out the inline form (5. When `~` is a separator); the tags don't.
+    expect(text).toContain("<!-- @a -->\n<u>යටි</u> ~~කපා~~ H<sub>2</sub>O\n෴\n<u>Under</u> ~~struck~~ H<sub>2</sub>O\n");
+    expect(text).toContain("<!-- @b -->\n## x<sup>2</sup> <u>**ඔව්**</u>~x<sup>2</sup> <u>**yes**</u>\n");
+    const { document, issues } = parse3md(text);
+    expect(issues).toEqual([]);
+    expect(document).toEqual(doc);
+  });
+
   it("round-trips a single-language document; ~ is plain text there", () => {
     const doc: TrimdDocument = {
       version: "0.2",
@@ -360,7 +381,7 @@ describe("body lines that look like 3md or CommonMark structure", () => {
     expect(validate3md(d).map((i) => i.code)).toEqual(["marker-in-body", "marker-in-body"]);
   });
 
-  it("reports a later line that starts a heading, list or quote (it can't stay in one row)", () => {
+  it("reports a later line that starts a heading, list or quote (it can't stay in one block)", () => {
     const d = doc([
       seg("p", "paragraph", { en: v("intro\n# not a heading"), si: v("ok\n- not a list") }),
       seg("q", "quote", { en: v("a\n> b"), si: v("fine") }),
@@ -369,7 +390,7 @@ describe("body lines that look like 3md or CommonMark structure", () => {
     expect(validate3md(d).map((i) => i.code)).toEqual(["block-in-body", "block-in-body", "block-in-body", "block-in-body"]);
   });
 
-  it("keeps a code row's info string on its fence line", () => {
+  it("keeps a code block's info string on its fence line", () => {
     const d = doc([seg("c1", "code", { zxx: v("x = 1") }, { info: "js\n# injected" }), seg("c2", "code", { zxx: v("y") }, { info: "a`b" })]);
     expect(validate3md(d).map((i) => i.code)).toEqual(["bad-info", "bad-info"]);
     const back = roundTrip(d);
@@ -421,5 +442,61 @@ describe("front matter from an untrusted file", () => {
     const big = read(`note: "${"x".repeat(70_000)}"`);
     expect(big.issues.map((i) => i.code)).toContain("frontmatter-too-large");
     expect(big.document.meta).toEqual({});
+  });
+});
+
+describe("page breaks and tabs", () => {
+  const doc: TrimdDocument = {
+    version: "0.2",
+    langs: ["si", "en"],
+    sourceLang: "si",
+    title: {},
+    meta: {},
+    segments: [
+      seg("t1", "tab", { si: v("හැඳින්වීම"), en: v("Introduction") }),
+      seg("p1", "paragraph", { si: v("එක"), en: v("One") }),
+      seg("pb", "page_break", {}),
+      seg("p2", "paragraph", { si: v("දෙක"), en: v("Two") }),
+      seg("t2", "tab", { si: v(""), en: v("Details") }, { level: 2 }),
+      seg("p3", "paragraph", { si: v("{{pagebreak}}"), en: v("Three") }),
+    ],
+  };
+
+  it("round-trips without loss", () => {
+    expect(validate3md(doc)).toEqual([]);
+    const text = serialize3md(doc);
+    const { document, issues } = parse3md(text, { idFactory: ids() });
+    expect(issues).toEqual([]);
+    expect(document).toEqual(doc);
+    expect(serialize3md(document)).toBe(text);
+  });
+
+  it("writes {{pagebreak}} and kind=tab markers", () => {
+    const text = serialize3md(doc);
+    expect(text).toContain("<!-- @t1 kind=tab -->\nහැඳින්වීම~Introduction\n");
+    expect(text).toContain("<!-- @pb -->\n{{pagebreak}}\n");
+    expect(text).toContain("<!-- @t2 kind=tab level=2 -->\n{{todo}}~Details\n");
+    // Text that is exactly the placeholder is escaped.
+    expect(text).toContain("\\{{pagebreak}}~Three");
+  });
+
+  it("keeps tab markers when writing without markers", () => {
+    const text = serialize3md(doc, { markers: false });
+    expect(text).not.toContain("@p1");
+    const { document } = parse3md(text, { idFactory: ids() });
+    expect(document.segments.map((s) => s.kind)).toEqual(["tab", "paragraph", "page_break", "paragraph", "tab", "paragraph"]);
+    expect(document.segments[4].attrs).toEqual({ level: 2 });
+  });
+
+  it("reads a page break in the middle of a chunk", () => {
+    const { document, issues } = parse3md("{{langs|en}}\n\nOne\n{{pagebreak}}\nTwo\n", { idFactory: ids() });
+    expect(issues).toEqual([]);
+    expect(document.segments.map((s) => s.kind)).toEqual(["paragraph", "page_break", "paragraph"]);
+    expect(document.segments[1].variants).toEqual({});
+  });
+
+  it("reports a page break with text and a bad tab level", () => {
+    const bad: TrimdDocument = { ...doc, segments: [seg("x", "page_break", { si: v("a") }), seg("y", "tab", { si: v("a"), en: v("b") }, { level: 5 })] };
+    expect(validate3md(bad).map((i) => i.code)).toEqual(["page-break-text", "bad-tab-level"]);
   });
 });

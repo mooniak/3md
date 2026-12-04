@@ -9,7 +9,7 @@ import { stringify as stringifyYaml } from "yaml";
 import { MONO_LANG, type LangCode } from "../languages";
 import type { SegmentAttrs, SegmentKind } from "../types";
 import { parseBody } from "./parse";
-import { EMPTY, TODO, escapeBodyLines, escapePart, hasTilde, neutralizeStructureLines } from "./scan";
+import { EMPTY, PAGEBREAK, TODO, escapeBodyLines, escapePart, hasTilde, neutralizeStructureLines } from "./scan";
 import { TRIMD_VERSION, type TrimdDocument, type TrimdSegment, type TrimdVariant } from "./types";
 
 export interface SerializeOptions {
@@ -93,20 +93,21 @@ interface SegmentText {
 
 /** The segment as written (before `neutralizeStructureLines`). */
 export function segmentText(seg: TrimdSegment, langs: LangCode[]): SegmentText {
+  if (seg.kind === "page_break") return { text: PAGEBREAK, inline: true };
   const mono = MONO_LANG in seg.variants;
   const variants = mono ? [seg.variants[MONO_LANG]] : langs.map((l) => seg.variants[l] ?? blank());
   const single = variants.length === 1;
 
   if (seg.kind === "code") {
-    const blocks = variants.map((v) =>
+    const chunks = variants.map((v) =>
       single ? fenced(v.body, seg.attrs.info) : placeholder(v) ?? fenced(v.body, seg.attrs.info)
     );
-    return { text: blocks.join(SEP), inline: false };
+    return { text: chunks.join(SEP), inline: false };
   }
 
   if (seg.kind === "raw") {
-    const blocks = variants.map((v) => placeholder(v) ?? escapeBodyLines(v.body));
-    return { text: blocks.join(SEP), inline: false };
+    const chunks = variants.map((v) => placeholder(v) ?? escapeBodyLines(v.body));
+    return { text: chunks.join(SEP), inline: false };
   }
 
   if (single) {
@@ -123,10 +124,10 @@ export function segmentText(seg: TrimdSegment, langs: LangCode[]): SegmentText {
     return { text: prefixLines(seg.kind, seg.attrs, parts.join("~")), inline: true };
   }
 
-  const blocks = variants.map(
+  const chunks = variants.map(
     (v) => placeholder(v) ?? prefixLines(seg.kind, seg.attrs, escapeBodyLines(v.body))
   );
-  return { text: blocks.join(SEP), inline: false };
+  return { text: chunks.join(SEP), inline: false };
 }
 
 /** Would the parser read this text as a mono segment, with no mono/multi flag? */
@@ -152,10 +153,18 @@ function regionToken(seg: TrimdSegment): string | null {
   return null;
 }
 
+/** A tab block: `kind=tab`, and its level when it is a child tab. Its title is written like a paragraph. */
+function tabTokens(seg: TrimdSegment): string[] {
+  if (seg.kind !== "tab") return [];
+  const level = seg.attrs.level ?? 1;
+  return level > 1 ? ["kind=tab", `level=${level}`] : ["kind=tab"];
+}
+
 function markerLine(seg: TrimdSegment, text: string, langs: LangCode[]): string {
   const tokens = [`@${seg.id}`];
   const region = regionToken(seg);
   if (region) tokens.push(region);
+  tokens.push(...tabTokens(seg));
 
   const mono = MONO_LANG in seg.variants;
   const inferred = inferredMono(text, langs, region);
@@ -202,7 +211,8 @@ export function serialize3md(doc: TrimdDocument, options: SerializeOptions = {})
     const tight =
       prev?.kind === "list_item" && seg.kind === "list_item" && (markers || (prev.inline && inline));
     if (!tight) out.push("");
-    if (markers) out.push(markerLine(seg, text, doc.langs));
+    // A tab block is only a tab because of its marker, so it keeps one even without markers.
+    if (markers || seg.kind === "tab") out.push(markerLine(seg, text, doc.langs));
     out.push(text);
     prev = { kind: seg.kind, inline };
   }

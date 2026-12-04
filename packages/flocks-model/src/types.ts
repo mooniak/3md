@@ -6,7 +6,7 @@
 
 import type { LangCode } from "./languages";
 
-export type SegmentKind = "paragraph" | "heading" | "list_item" | "quote" | "code" | "raw";
+export type SegmentKind = "paragraph" | "heading" | "list_item" | "quote" | "code" | "raw" | "tab" | "page_break";
 
 export const SEGMENT_KINDS: readonly SegmentKind[] = [
   "paragraph",
@@ -15,9 +15,26 @@ export const SEGMENT_KINDS: readonly SegmentKind[] = [
   "quote",
   "code",
   "raw",
+  "tab",
+  "page_break",
 ];
 
-/** Optional length limits of a row (owner/admin set them; the `length-limit` check reads them). */
+/**
+ * Blocks that hold no text in any language (a page break). They have no variants: nothing to write,
+ * save, check, count or translate. See docs/redesign/TABS_AND_PAGE_BREAKS.md.
+ */
+export const isTextless = (kind: string): boolean => kind === "page_break";
+
+/**
+ * Kinds that are inserted and removed as they are, never reached by changing a block's style (the style
+ * menu, shortcuts, Backspace at a block start): a page break, and a tab (its text is the tab's title).
+ */
+export const isStructuralKind = (kind: string): boolean => kind === "page_break" || kind === "tab";
+
+/** Child tabs go three levels deep, as in Google Docs. */
+export const MAX_TAB_LEVEL = 3;
+
+/** Optional length limits of a block (owner/admin set them; the `length-limit` check reads them). */
 export interface TextLimits {
   /** Characters per language (visible text, spaces included) */
   chars?: number;
@@ -31,7 +48,7 @@ export type ListFormat = "decimal" | "lower-alpha" | "upper-alpha" | "lower-roma
 export type ListDelim = "dot" | "paren" | "parens";
 
 export interface SegmentAttrs {
-  /** heading: 1–6 */
+  /** heading: 1–6 · tab: 1–`MAX_TAB_LEVEL` (child tabs) */
   level?: number;
   /** list_item */
   ordered?: boolean;
@@ -47,7 +64,7 @@ export interface SegmentAttrs {
   start?: number | "continue";
   /** code: fence info string, e.g. "js" */
   info?: string;
-  /** Any kind: length limits per language. Changed only through `rows.setLimits` (owner/admin). */
+  /** Any kind: length limits per language. Changed only through `blocks.setLimits` (owner/admin). */
   limits?: TextLimits;
 }
 

@@ -11,6 +11,8 @@ import type { SegmentAttrs, SegmentKind } from "../types";
 export const SEPARATOR = "෴";
 export const TODO = "{{todo}}";
 export const EMPTY = "{{empty}}";
+/** A page break block, on a line of its own (no text in any language). */
+export const PAGEBREAK = "{{pagebreak}}";
 
 const FENCE_OPEN = /^( {0,3})(`{3,}|~{3,})(.*)$/;
 const FENCE_CLOSE = /^ {0,3}(`{3,}|~{3,})[ \t]*$/;
@@ -88,11 +90,11 @@ export function indentWidth(line: string): number {
 }
 
 // --- Escapes ---------------------------------------------------------------
-// A body line that is exactly `෴`, `{{todo}}` or `{{empty}}` (optionally
+// A body line that is exactly `෴`, `{{todo}}`, `{{empty}}` or `{{pagebreak}}` (optionally
 // preceded by backslashes) gains one backslash when written and loses one
 // when read.
 
-const ESCAPABLE_LINE = /^(\\*)(෴|\{\{todo\}\}|\{\{empty\}\})$/;
+const ESCAPABLE_LINE = /^(\\*)(෴|\{\{todo\}\}|\{\{empty\}\}|\{\{pagebreak\}\})$/;
 
 export function escapeBodyLines(body: string): string {
   return body
@@ -347,9 +349,9 @@ export function trimBlankLines(lines: string[]): string[] {
 
 /**
  * A segment's written lines, with the ones the parser would read as 3md structure instead of as the
- * row's text made literal: a segment marker (it would start a new segment, with its own id and
- * states) and, when `fences` is set (rows other than code and raw), a code fence opening (it would
- * swallow the rows after it). 3md has no escape for these lines, so a backslash goes before the `<`
+ * block's text made literal: a segment marker (it would start a new segment, with its own id and
+ * states) and, when `fences` is set (blocks other than code and raw), a code fence opening (it would
+ * swallow the blocks after it). 3md has no escape for these lines, so a backslash goes before the `<`
  * or the fence: CommonMark reads `\<` and `` \` `` as the same literal characters, which is how the
  * editor (no HTML) shows the line anyway. `validate3md` reports such text.
  */
