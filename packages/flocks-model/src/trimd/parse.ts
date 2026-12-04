@@ -20,7 +20,6 @@ import {
   fenceOpen,
   findSeparators,
   isBlank,
-  isSeparatorLine,
   parseMarker,
   scanConstructs,
   splitAt,
@@ -314,19 +313,19 @@ class BodyParser {
 
   /** A run of non-blank lines between blank lines and/or markers. */
   chunk(lines: string[], startLine: number) {
-    if (lines.some((l) => l === PAGEBREAK) && !lines.some(isSeparatorLine)) {
-      // Page breaks cut the chunk: the lines around them are read as chunks of their own.
+    const groups = splitVariantLines(lines);
+    const breaks = groups ? [] : pageBreakLines(lines);
+    if (breaks.length) {
+      // Page breaks (outside fenced code) cut the chunk: the lines around them are read as chunks of their own.
       let from = 0;
-      lines.forEach((l, k) => {
-        if (l !== PAGEBREAK) return;
+      for (const k of breaks) {
         if (k > from) this.chunk(lines.slice(from, k), startLine + from);
         this.pageBreak(startLine + k);
         from = k + 1;
-      });
+      }
       if (from < lines.length) this.chunk(lines.slice(from), startLine + from);
       return;
     }
-    const groups = splitVariantLines(lines);
     if (groups) {
       this.blockForm(groups, startLine, null);
       return;
@@ -351,6 +350,23 @@ class BodyParser {
     const kind = region === "span" && isParagraphs(text) ? "paragraph" : "raw";
     this.push(kind, {}, 0, this.single(text, mono, false), startLine);
   }
+}
+
+/** Indexes of the `{{pagebreak}}` lines outside fenced code. */
+function pageBreakLines(lines: string[]): number[] {
+  const out: number[] = [];
+  let fence: Fence | null = null;
+  for (let k = 0; k < lines.length; k++) {
+    const line = lines[k];
+    if (fence) {
+      if (closesFence(line, fence)) fence = null;
+    } else if (line === PAGEBREAK) {
+      out.push(k);
+    } else {
+      fence = fenceOpen(line);
+    }
+  }
+  return out;
 }
 
 function variant(body: string, omitted = false): TrimdVariant {

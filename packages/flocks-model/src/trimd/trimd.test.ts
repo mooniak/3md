@@ -495,6 +495,14 @@ describe("page breaks and tabs", () => {
     expect(document.segments[1].variants).toEqual({});
   });
 
+  it("doesn't read {{pagebreak}} inside fenced code as a page break", () => {
+    const code: TrimdDocument = { ...doc, segments: [seg("c", "code", { zxx: v("a\n{{pagebreak}}\nb") }), seg("d", "code", { si: v("x\n{{pagebreak}}"), en: v("y") })] };
+    expect(validate3md(code)).toEqual([]);
+    const { document, issues } = parse3md(serialize3md(code), { idFactory: ids() });
+    expect(issues).toEqual([]);
+    expect(document).toEqual(code);
+  });
+
   it("reports a page break with text and a bad tab level", () => {
     const bad: TrimdDocument = { ...doc, segments: [seg("x", "page_break", { si: v("a") }), seg("y", "tab", { si: v("a"), en: v("b") }, { level: 5 })] };
     expect(validate3md(bad).map((i) => i.code)).toEqual(["page-break-text", "bad-tab-level"]);
