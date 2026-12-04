@@ -30,7 +30,7 @@ The 0.2 issue codes (`missing-langs`, `separator-count`, …) are listed, with t
 | E005 Mismatched variant count | Reported, text kept: `separator-count` (inline), `variant-count` (block form) |
 | E006 Language order inconsistency | Not checked |
 | E007 Mixed separators | **Gone**: block form wins, `~` inside a variant is text (§6.3) |
-| E008 Malformed YAML frontmatter | `frontmatter-invalid`, `frontmatter-unclosed`; the body is still read |
+| E008 Malformed YAML frontmatter | `frontmatter-invalid`: the body is still read. `frontmatter-unclosed`: nothing can be read |
 | E009 Unclosed entity reference | Unchanged (a renderer's check) |
 | E010 Unsafe YAML construct | Frontmatter is read as plain data; other values left out (`frontmatter-value`) |
 | E011 Document size exceeded | Unchanged; the frontmatter has its own limit (`frontmatter-too-large`) |

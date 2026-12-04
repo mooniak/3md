@@ -151,9 +151,10 @@ title:
 ## 3. Frontmatter
 
 If the first line of the document is exactly `---`, the lines up to the next line that is
-exactly `---` are the frontmatter: a YAML 1.2 mapping. An unclosed frontmatter is an error
-(`frontmatter-unclosed`); a value that isn't a mapping, or invalid YAML, is an error
-(`frontmatter-invalid`), and the document is read without it.
+exactly `---` are the frontmatter: a YAML 1.2 mapping. Invalid YAML, or a value that isn't a
+mapping, is an error (`frontmatter-invalid`), and the document is read without it. A frontmatter
+that is never closed is an error (`frontmatter-unclosed`) that leaves nothing to read: the
+language declaration can't be found.
 
 Writers MUST write a frontmatter with the version key (§3.1), and SHOULD write the version key
 first.
@@ -249,7 +250,7 @@ flocks:                       # Flocks Writer's own data
 
 - The key SHOULD be the tool's name in lower case (`flocks`, `acme-press`). It MUST NOT be a key
   this specification or [PROJECT.md](PROJECT.md) defines.
-- What goes inside is the tool's business. Other tools MUST NOT rely on it.
+- What goes inside is the tool's business. Other tools SHOULD NOT rely on it.
 - A tool that rewrites a document MUST keep every key it doesn't understand, tool namespaces
   included, unchanged (§3.7).
 
@@ -259,8 +260,9 @@ Keys defined by a companion specification, such as the export keys of [PROJECT.m
 ### 3.7 Other keys
 
 The keys this specification defines are `mlmd`, `3md` (legacy, §3.1), `source`, `title`,
-`entities`, `metadata`, `citations` and `status` (deprecated, §3.8). Readers MUST keep every
-other key, and its value, as it is, and writers MUST write it back unchanged when they rewrite
+`entities`, `metadata`, `citations` and `status` (deprecated, §3.8). The first four are read into
+the document's version, anchor language and title. Readers MUST keep every other key, defined
+here or not, and its value, as it is, and writers MUST write it back unchanged when they rewrite
 the document. Future versions of this specification may define new top-level keys; tools keep
 clear of them by putting their own data under one key named after the tool (§3.6).
 
@@ -563,8 +565,8 @@ language the segment has no variant in is ignored.
 ### 8.4 `stale` and `machine`
 
 - `stale=<lang>,…`: these languages' variants are behind the anchor language's variant: the
-  anchor text changed after they were written or last confirmed. The anchor language's own
-  variant is never stale.
+  anchor text changed after they were written or last confirmed. Writers don't list the anchor
+  language itself: its own variant is what the others are measured against.
 - `machine=<lang>,…`: these variants were machine-translated (and not yet rewritten by a person).
 
 Tags in these lists that the segment has no variant for are ignored.
