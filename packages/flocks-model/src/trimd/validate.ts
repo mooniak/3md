@@ -1,18 +1,20 @@
 /**
- * Structural validation of a 3md document (or anything mapped to one).
- * A document with no errors serializes and re-parses without loss.
+ * Structural validation of a Multilingual Markdown (MLMD, formerly 3md) document, or anything
+ * mapped to one. A document with no errors serializes and re-parses without loss. The codes and
+ * the rules they check are listed in `spec/SPEC.md` §13.3.
  */
 
 import { isValidLangCode, MONO_LANG } from "../languages";
 import { MAX_LIST_DEPTH } from "../lists";
 import { MAX_TAB_LEVEL, SEGMENT_KINDS, WORKFLOWS } from "../types";
-import { fenceOpen, parseMarker, SEGMENT_ID, startsConstruct } from "./scan";
+import { fenceOpen, parseMarker, RESERVED_TOKENS, SEGMENT_ID, startsConstruct } from "./scan";
 import { segmentText } from "./serialize";
-import type { TrimdDocument, TrimdIssue } from "./types";
+import { LEGACY_VERSION_KEY, VERSION_KEY, type TrimdDocument, type TrimdIssue } from "./types";
 
 const TOKEN = /^[^\s=]+$/;
 const TOKEN_VALUE = /^[^\s]*$/;
-const RESERVED = new Set(["kind", "stale", "machine", "mono", "multi", "span"]);
+/** Frontmatter keys the writer takes from the document's own fields, so `meta` can't hold them. */
+const FIELD_KEYS = [VERSION_KEY, LEGACY_VERSION_KEY, "source", "title"];
 /** Kinds whose text is a single block. Paragraph segments may hold several paragraphs. */
 const SINGLE_BLOCK_KINDS = new Set(["heading", "list_item", "quote", "tab"]);
 
@@ -31,6 +33,16 @@ export function validate3md(doc: TrimdDocument): TrimdIssue[] {
   }
   if (doc.langs.length && !doc.langs.includes(doc.sourceLang)) {
     err("bad-source", `Source language "${doc.sourceLang}" is not declared`);
+  }
+
+  // Frontmatter (SPEC.md §3)
+  for (const key of FIELD_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(doc.meta, key)) {
+      warn("meta-field-key", `Frontmatter key "${key}" in meta is not written; it comes from the document (version, source, title)`);
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(doc.meta, "status")) {
+    warn("deprecated-status", `Frontmatter "status" (3md 0.1) is deprecated; per-segment states in markers replace it`);
   }
 
   const ids = new Set<string>();
@@ -108,10 +120,10 @@ export function validate3md(doc: TrimdDocument): TrimdIssue[] {
     }
 
     for (const [key, value] of Object.entries(seg.extra)) {
-      if (!TOKEN.test(key) || !TOKEN_VALUE.test(value) || value.includes("--")) {
+      if (!TOKEN.test(key) || !TOKEN_VALUE.test(value) || key.includes("--") || value.includes("--")) {
         err("bad-extra", `${where}: marker token "${key}" cannot contain whitespace, "=" or "--"`);
       }
-      if (RESERVED.has(key) || seenLangs.has(key) || key === MONO_LANG) {
+      if (RESERVED_TOKENS.has(key) || seenLangs.has(key) || key === MONO_LANG) {
         err("reserved-extra", `${where}: "${key}" is a reserved marker key`);
       }
     }

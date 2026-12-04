@@ -1,5 +1,5 @@
 /**
- * 3md v0.2 serializer.
+ * Multilingual Markdown (MLMD, formerly 3md) v0.2 serializer. Writes `mlmd: "0.2"`.
  *
  * Guarantee (with markers on): parse3md(serialize3md(doc)).document deep-equals
  * `doc` for any document that passes validate3md, with version set to 0.2.
@@ -10,12 +10,12 @@ import { MONO_LANG, type LangCode } from "../languages";
 import type { SegmentAttrs, SegmentKind } from "../types";
 import { parseBody } from "./parse";
 import { EMPTY, PAGEBREAK, TODO, escapeBodyLines, escapePart, hasTilde, neutralizeStructureLines } from "./scan";
-import { TRIMD_VERSION, type TrimdDocument, type TrimdSegment, type TrimdVariant } from "./types";
+import { LEGACY_VERSION_KEY, TRIMD_VERSION, VERSION_KEY, type TrimdDocument, type TrimdSegment, type TrimdVariant } from "./types";
 
 export interface SerializeOptions {
   /**
    * Write segment markers (ids, workflow, stale flags). Default true.
-   * Without markers the output is plain v0.1-style 3md: readable, but ids,
+   * Without markers the output is plain v0.1-style text: readable, but ids,
    * states and multi-paragraph `raw` segments do not survive a round trip.
    */
   markers?: boolean;
@@ -193,12 +193,13 @@ export function serialize3md(doc: TrimdDocument, options: SerializeOptions = {})
   const markers = options.markers ?? true;
 
   // A Map, so keys like `__proto__`, `constructor` and `toString` are written like any other key.
-  const frontmatter = new Map<string, unknown>([["3md", TRIMD_VERSION]]);
+  const frontmatter = new Map<string, unknown>([[VERSION_KEY, TRIMD_VERSION]]);
   if (doc.sourceLang && doc.sourceLang !== doc.langs[0]) frontmatter.set("source", doc.sourceLang);
   const titled = doc.langs.filter((l) => doc.title[l]);
   if (titled.length) frontmatter.set("title", Object.fromEntries(titled.map((l) => [l, doc.title[l]])));
   for (const [key, value] of Object.entries(doc.meta)) {
-    if (!frontmatter.has(key) && key !== "source" && key !== "title") frontmatter.set(key, value);
+    // The version is written once, under `mlmd`; a legacy `3md` key in `meta` is dropped.
+    if (!frontmatter.has(key) && key !== LEGACY_VERSION_KEY && key !== "source" && key !== "title") frontmatter.set(key, value);
   }
 
   const out = ["---", stringifyYaml(frontmatter).trimEnd(), "---", `{{langs|${doc.langs.join("|")}}}`];

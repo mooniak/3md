@@ -21,6 +21,28 @@ const QUOTE = /^ {0,3}>[ \t]?(.*)$/;
 
 export const SEGMENT_ID = /^[A-Za-z0-9_-]+$/;
 
+/**
+ * Marker token keys this version defines (SPEC.md §8.7), besides the declared language tags and
+ * `zxx`. A tool's own tokens must not use them; a reserved token with a value this version doesn't
+ * define is ignored, with a warning.
+ */
+export const RESERVED_TOKENS: ReadonlySet<string> = new Set([
+  "kind",
+  "span",
+  "mono",
+  "multi",
+  "stale",
+  "machine",
+  "level",
+  "list",
+  "delim",
+  "latin",
+  "start",
+]);
+
+/** Segment kinds a marker can set with `kind=` (the others come from the text). */
+export const MARKER_KINDS: ReadonlySet<string> = new Set(["raw", "tab"]);
+
 const isSpaceOrTab = (c: string | undefined) => c === " " || c === "\t";
 
 /**

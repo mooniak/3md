@@ -197,7 +197,7 @@ describe("serialize3md", () => {
 
   it("writes readable output", () => {
     const text = serialize3md(rich);
-    expect(text).toContain('3md: "0.2"\nsource: en\ntitle:\n  si: කොළඹ\n  en: Colombo');
+    expect(text).toContain('---\nmlmd: "0.2"\nsource: en\ntitle:\n  si: කොළඹ\n  en: Colombo');
     expect(text).toContain("{{langs|si|ta|en}}\n\n<!-- @h1 en=approved -->\n# කොළඹ~கொழும்பு~Colombo\n");
     expect(text).toContain("<!-- @p-gaps machine=en -->\n{{todo}}~{{empty}}~Only English\n");
     expect(text).toContain("<!-- @li1 -->\n1. එක~ஒன்று~One\n<!-- @li2 -->\n   - දෙක\n෴\n   - இரண்டு\n෴\n   - Two\n     continued\n");
@@ -498,5 +498,97 @@ describe("page breaks and tabs", () => {
   it("reports a page break with text and a bad tab level", () => {
     const bad: TrimdDocument = { ...doc, segments: [seg("x", "page_break", { si: v("a") }), seg("y", "tab", { si: v("a"), en: v("b") }, { level: 5 })] };
     expect(validate3md(bad).map((i) => i.code)).toEqual(["page-break-text", "bad-tab-level"]);
+  });
+});
+
+describe("the version key (Multilingual Markdown, formerly 3md)", () => {
+  const read = (frontmatter: string | null) =>
+    parse3md(`${frontmatter === null ? "" : `---\n${frontmatter}\n---\n`}{{langs|si|en}}\n\nඅ~A\n`, { idFactory: ids() });
+
+  it("writes mlmd, and only mlmd", () => {
+    const { document } = read('3md: "0.2"\nentities: { a: 1 }');
+    const text = serialize3md(document);
+    expect(text.startsWith('---\nmlmd: "0.2"\n')).toBe(true);
+    expect(text).not.toMatch(/^3md:/m);
+    // A legacy key left in meta by hand is still not written next to mlmd.
+    expect(serialize3md({ ...document, meta: { ...document.meta, "3md": "0.2" } })).not.toMatch(/^3md:/m);
+  });
+
+  it("reads mlmd, the legacy 3md key, and no key as 0.1", () => {
+    for (const [fm, version] of [['mlmd: "0.2"', "0.2"], ['3md: "0.2"', "0.2"], ["mlmd: 0.2", "0.2"], ["title: Hi", "0.1"], [null, "0.1"]] as const) {
+      const { document, issues } = read(fm);
+      expect(issues).toEqual([]);
+      expect(document.version).toBe(version);
+      expect(document.meta).not.toHaveProperty("mlmd");
+      expect(document.meta).not.toHaveProperty("3md");
+      expect(document.segments[0].variants).toMatchObject({ si: { body: "අ" }, en: { body: "A" } });
+    }
+  });
+
+  it("reads the same file the same way under either key", () => {
+    const text = serialize3md(read('mlmd: "0.2"').document);
+    const legacy = text.replace('mlmd: "0.2"', '3md: "0.2"');
+    expect(parse3md(legacy, { idFactory: ids() }).document).toEqual(parse3md(text, { idFactory: ids() }).document);
+  });
+
+  it("warns about conflicting keys, unreadable and newer versions, and still reads the text", () => {
+    const conflict = read('mlmd: "0.2"\n3md: "0.1"');
+    expect(conflict.issues.map((i) => i.code)).toEqual(["version-conflict"]);
+    expect(conflict.document.version).toBe("0.2");
+    expect(read('mlmd: "0.2"\n3md: "0.2"').issues).toEqual([]);
+
+    const bad = read("mlmd: two");
+    expect(bad.issues.map((i) => i.code)).toEqual(["bad-version"]);
+    expect(bad.document.version).toBe("0.2");
+
+    const newer = read('mlmd: "0.3"');
+    expect(newer.issues.map((i) => i.code)).toEqual(["newer-version"]);
+    expect(newer.document.version).toBe("0.3");
+    expect(newer.document.segments).toHaveLength(1);
+    expect(read('mlmd: "1.0"').issues.map((i) => i.code)).toEqual(["newer-version"]);
+  });
+
+  it("validate3md flags version, source or title keys in meta, and the deprecated status key", () => {
+    const { document } = read('mlmd: "0.2"');
+    expect(validate3md(document)).toEqual([]);
+    const withKeys = { ...document, meta: { mlmd: "0.2", "3md": "0.2", status: { si: "source" } } };
+    expect(validate3md(withKeys).map((i) => [i.code, i.severity])).toEqual([
+      ["meta-field-key", "warning"],
+      ["meta-field-key", "warning"],
+      ["deprecated-status", "warning"],
+    ]);
+    // A 0.1 file's status is read and kept (other tools' keys are never dropped), with the warning above.
+    const old = read("status:\n  si: source\n  en: fuzzy").document;
+    expect(old.meta.status).toEqual({ si: "source", en: "fuzzy" });
+    expect(serialize3md(old)).toContain("status:\n  si: source\n  en: fuzzy");
+  });
+});
+
+describe("marker tokens (reserved and a tool's own)", () => {
+  const text = (marker: string) => `---\nmlmd: "0.2"\n---\n{{langs|si|en}}\n\n<!-- @a ${marker} -->\nඅ~A\n`;
+
+  it("keeps a tool's own tokens through a round trip", () => {
+    const { document, issues } = parse3md(text("acme.note=check acme.flag"));
+    expect(issues).toEqual([]);
+    expect(document.segments[0].extra).toEqual({ "acme.note": "check", "acme.flag": "" });
+    expect(serialize3md(document)).toContain("<!-- @a acme.note=check acme.flag -->");
+  });
+
+  it("ignores reserved tokens with values this version doesn't define, with a warning", () => {
+    const { document, issues } = parse3md(text("kind=sidebar si=done list=greek start=x"));
+    expect(issues.map((i) => i.code)).toEqual(["bad-marker-token", "bad-marker-token", "bad-marker-token", "bad-marker-token"]);
+    expect(document.segments[0]).toMatchObject({ kind: "paragraph", extra: {} });
+    expect(document.segments[0].variants.si.workflow).toBe("draft");
+  });
+
+  it("validate3md refuses a tool token that is reserved or can't be written in a comment", () => {
+    const { document } = parse3md(text(""));
+    const withExtra = (extra: Record<string, string>) => ({ ...document, segments: [{ ...document.segments[0], extra }] });
+    for (const key of ["kind", "span", "mono", "multi", "stale", "machine", "level", "list", "delim", "latin", "start", "si", "zxx"]) {
+      expect(validate3md(withExtra({ [key]: "x" })).map((i) => i.code)).toEqual(["reserved-extra"]);
+    }
+    expect(validate3md(withExtra({ "a--b": "" })).map((i) => i.code)).toEqual(["bad-extra"]);
+    expect(validate3md(withExtra({ a: "x y" })).map((i) => i.code)).toEqual(["bad-extra"]);
+    expect(validate3md(withExtra({ "acme.note": "ok" }))).toEqual([]);
   });
 });

@@ -1,5 +1,6 @@
 /**
- * 3md parser (v0.2, reads v0.1).
+ * Multilingual Markdown (MLMD, formerly 3md) parser: reads v0.2 (`mlmd: "0.2"`, or the legacy
+ * `3md: "0.2"`) and v0.1 (no version key). See `spec/SPEC.md`.
  *
  * Never throws on content: problems are reported as issues and the text is
  * kept (usually as a mono segment) so nothing is lost.
@@ -11,7 +12,9 @@ import { isListDelim, isListFormat, MAX_LIST_DEPTH } from "../lists";
 import { MAX_TAB_LEVEL, WORKFLOWS, type SegmentAttrs, type SegmentKind, type Workflow } from "../types";
 import {
   EMPTY,
+  MARKER_KINDS,
   PAGEBREAK,
+  RESERVED_TOKENS,
   TODO,
   closesFence,
   fenceOpen,
@@ -28,12 +31,16 @@ import {
   type Fence,
   type Marker,
 } from "./scan";
-import type {
-  ParseResult,
-  TrimdDocument,
-  TrimdIssue,
-  TrimdSegment,
-  TrimdVariant,
+import {
+  LEGACY_VERSION_KEY,
+  TRIMD_VERSION,
+  UNVERSIONED,
+  VERSION_KEY,
+  type ParseResult,
+  type TrimdDocument,
+  type TrimdIssue,
+  type TrimdSegment,
+  type TrimdVariant,
 } from "./types";
 
 export interface ParseOptions {
@@ -48,8 +55,6 @@ export function randomSegmentId(): string {
 }
 
 const LANGS_LINE = /^\{\{langs((?:\|[^|{}]*)+)\}\}$/;
-const RESERVED_KEYS = new Set(["kind", "stale", "machine", "mono", "multi", "span", "level"]);
-const LIST_KEYS = new Set(["list", "delim", "latin", "start"]);
 
 interface PendingMarker {
   marker: Marker;
@@ -106,7 +111,7 @@ class BodyParser {
       extra: {},
     };
     for (const [key, value] of marker.tokens) {
-      if (key === "kind" && value) p.kind = value;
+      if (key === "kind" && value !== null && MARKER_KINDS.has(value)) p.kind = value;
       else if (key === "mono" && value === null) p.mono = true;
       else if (key === "multi" && value === null) p.multi = true;
       else if (key === "span" && value === null) p.span = true;
@@ -118,10 +123,9 @@ class BodyParser {
       else if (key === "start" && value === "continue") p.list.start = "continue";
       else if (key === "start" && value !== null && /^\d{1,9}$/.test(value)) p.list.start = Number(value);
       else if (key === "level" && value !== null && /^[1-9]$/.test(value)) p.level = Math.min(MAX_TAB_LEVEL, Number(value));
-      else if (LIST_KEYS.has(key)) this.issue(line, "warning", "bad-marker-token", `Ignoring marker token "${key}${value === null ? "" : "=" + value}"`);
       else if (known.has(key) && value && (WORKFLOWS as readonly string[]).includes(value)) {
         p.workflows[key] = value as Workflow;
-      } else if (!RESERVED_KEYS.has(key)) {
+      } else if (!RESERVED_TOKENS.has(key) && !known.has(key)) {
         p.extra[key] = value ?? "";
       } else {
         this.issue(line, "warning", "bad-marker-token", `Ignoring marker token "${key}${value === null ? "" : "=" + value}"`);
@@ -502,6 +506,43 @@ function plainMapping(value: Record<string, unknown>, issues: TrimdIssue[]): Rec
   return out;
 }
 
+// -- Version ----------------------------------------------------------------------------------
+
+const VERSION_VALUE = /^(\d+)\.(\d+)$/;
+
+/** A version value as a string: `"0.2"`, or an unquoted YAML number (`0.2`). */
+function versionString(value: unknown): string | null {
+  if (typeof value === "string") return value.trim();
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return null;
+}
+
+/**
+ * The version a file declares (SPEC.md §3.1): `mlmd`, else the legacy `3md`, else 0.1. A value
+ * that isn't `<major>.<minor>`, or a version newer than this reader's, is read as this reader's
+ * version, with a warning.
+ */
+function readVersion(meta: Record<string, unknown>, issues: TrimdIssue[]): string {
+  const hasKey = (key: string) => Object.prototype.hasOwnProperty.call(meta, key);
+  const key = hasKey(VERSION_KEY) ? VERSION_KEY : hasKey(LEGACY_VERSION_KEY) ? LEGACY_VERSION_KEY : null;
+  if (!key) return UNVERSIONED;
+
+  const version = versionString(meta[key]);
+  if (key === VERSION_KEY && hasKey(LEGACY_VERSION_KEY) && versionString(meta[LEGACY_VERSION_KEY]) !== version) {
+    issues.push({ line: 0, severity: "warning", code: "version-conflict", message: `Frontmatter has both "${VERSION_KEY}" and "${LEGACY_VERSION_KEY}" with different versions; using "${VERSION_KEY}"` });
+  }
+  const m = version === null ? null : VERSION_VALUE.exec(version);
+  if (!m) {
+    issues.push({ line: 0, severity: "warning", code: "bad-version", message: `Frontmatter "${key}" should be a version like "${TRIMD_VERSION}"; read as ${TRIMD_VERSION}` });
+    return TRIMD_VERSION;
+  }
+  const [major, minor] = TRIMD_VERSION.split(".").map(Number);
+  if (Number(m[1]) > major || (Number(m[1]) === major && Number(m[2]) > minor)) {
+    issues.push({ line: 0, severity: "warning", code: "newer-version", message: `This file is Multilingual Markdown ${version}, newer than this reader (${TRIMD_VERSION}); parts of it may be read as plain text` });
+  }
+  return version!;
+}
+
 export function parse3md(source: string, options: ParseOptions = {}): ParseResult {
   const issues: TrimdIssue[] = [];
   const newId = options.idFactory ?? randomSegmentId;
@@ -537,8 +578,9 @@ export function parse3md(source: string, options: ParseOptions = {}): ParseResul
   // Language declaration
   while (i < lines.length && isBlank(lines[i])) i++;
   const langsMatch = LANGS_LINE.exec(lines[i]?.trim() ?? "");
-  const version = typeof meta["3md"] === "string" ? (meta["3md"] as string) : "0.1";
-  delete meta["3md"];
+  const version = readVersion(meta, issues);
+  delete meta[VERSION_KEY];
+  delete meta[LEGACY_VERSION_KEY];
 
   if (!langsMatch) {
     issues.push({ line: i + 1, severity: "error", code: "missing-langs", message: "Expected a language declaration like {{langs|si|ta|en}}" });

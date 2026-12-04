@@ -1,5 +1,6 @@
 /**
- * 3md v0.2 document types: the portable, file-level view of a document.
+ * Multilingual Markdown (MLMD, formerly 3md) v0.2 document types: the portable, file-level view
+ * of a document. The format is specified in `spec/SPEC.md`.
  *
  * Unlike the database records in ../types.ts, these carry no revisions;
  * staleness is a flag, and identity is a segment id string.
@@ -8,7 +9,17 @@
 import type { LangCode } from "../languages";
 import type { Origin, SegmentAttrs, SegmentKind, Workflow } from "../types";
 
+/** The version writers put in the frontmatter (`mlmd: "0.2"`, SPEC.md §3.1). */
 export const TRIMD_VERSION = "0.2";
+
+/** The frontmatter key that holds the version. */
+export const VERSION_KEY = "mlmd";
+
+/** The version key of files written before the rename (`3md: "0.2"`); readers accept it. */
+export const LEGACY_VERSION_KEY = "3md";
+
+/** The version of a file with neither key. */
+export const UNVERSIONED = "0.1";
 
 export interface TrimdVariant {
   /** CommonMark ('' = not written yet; `{{todo}}` in files) */
