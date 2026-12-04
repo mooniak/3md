@@ -1,0 +1,320 @@
+---
+3md: "0.2"
+source: en
+title:
+  en: The Harbour Almanac (stress test)
+  si: වරාය පංචාංගය
+  ta: துறைமுகப் பஞ்சாங்கம்
+  ar: تقويم الميناء
+---
+{{langs|en|si|ta|ar}}
+
+<!-- @title en=approved si=approved ta=approved ar=approved -->
+# The Harbour Almanac~වරාය පංචාංගය~துறைமுகப் பஞ்சாங்கம்~تقويم الميناء
+
+<!-- @lede en=approved si=approved ta=review ar=review -->
+A **working** almanac for the people who *move* things: pilots, porters, chandlers and clerks. Read it top to bottom, or jump to a [tide table](https://example.org/tides).
+෴
+වැඩ කරන **පංචාංගයක්** මෙය: නැව් මාර්ගෝපදේශකයන්, කම්කරුවන්, වෙළෙන්දන් සහ ලිපිකරුවන් සඳහා. ඉහළ සිට පහළට කියවන්න, නැතහොත් [වඩ ඉවුම් වගුව](https://example.org/tides) වෙත පිවිසෙන්න.
+෴
+பொருட்களை **நகர்த்தும்** மக்களுக்கான ஒரு வேலை செய்யும் பஞ்சாங்கம்: வழிகாட்டிகள், சுமை தூக்குவோர், வணிகர்கள், எழுத்தர்கள். மேலிருந்து கீழாகப் படியுங்கள், அல்லது [அலை அட்டவணைக்கு](https://example.org/tides) செல்லுங்கள்.
+෴
+تقويم **عملي** لمن *ينقلون* البضائع: المرشدون والحمّالون والتجّار والكتبة. اقرأه من الأعلى إلى الأسفل، أو انتقل إلى [جدول المدّ](https://example.org/tides).
+
+## Part one: Tides~පළමු කොටස: වඩ ඉවුම්~பகுதி ஒன்று: அலைகள்~الجزء الأول: المدّ والجزر
+
+<!-- @tides-intro en=approved si=approved ta=approved ar=approved -->
+Water does not rise evenly. Twice a day the harbour fills, and twice it drains.~ජලය ඒකාකාරව නගින්නේ නැත. දිනකට දෙවරක් වරාය පිරෙයි, දෙවරක් හිස් වෙයි.~நீர் சீராக உயர்வதில்லை. ஒரு நாளில் இரு முறை துறைமுகம் நிரம்பும், இரு முறை வடியும்.~لا يرتفع الماء بانتظام. مرتين في اليوم يمتلئ الميناء، ومرتين يفرغ.
+
+<!-- @spring en=approved si=approved ta=approved ar=approved -->
+### Spring and neap~වසන්ත සහ මන්ද වඩ~பெரு அலை, சிற்றலை~المدّ الربيعي والمحاقي
+<!-- @spring-body span en=approved si=approved ta=approved ar=review -->
+Around new and full moon the tides are at their **greatest**. Pilots call these *spring tides*, and they have nothing to do with the season.
+
+Around the quarter moons the range is smallest: *neap tides*. Ships with deep draught wait for springs.
+෴
+අමාවක සහ පසළොස්වක අවට වඩ ඉවුම් **උපරිම** වේ. නැව් මාර්ගෝපදේශකයෝ මේවා *වසන්ත වඩ* ලෙස හඳුන්වති; ඍතුව සමඟ ඒවාට සම්බන්ධයක් නැත.
+
+අඩ සඳ අවස්ථාවල පරාසය අවමයි: *මන්ද වඩ*. ගැඹුරු ජලරේඛා ඇති නැව් වසන්ත වඩ තෙක් රැඳී සිටියි.
+෴
+அமாவாசை, பௌர்ணமியை ஒட்டி அலைகள் **மிக அதிகமாக** இருக்கும். வழிகாட்டிகள் இவற்றை *பெரு அலை* என்பர்; இதற்கும் பருவத்திற்கும் தொடர்பில்லை.
+෴
+حول المحاق والبدر يبلغ المدّ أقصاه **الأعظم**. يسمّيه المرشدون *المدّ الربيعي*، ولا علاقة له بالفصل.
+
+حول التربيع يكون المدى أصغر ما يمكن: *المدّ المحاقي*. السفن ذات الغاطس العميق تنتظر المدّ الربيعي.
+
+<!-- @tide-table kind=raw en=approved si=review ta=draft ar=draft -->
+| Day | High | Low | Range (m) |
+|-----|------|-----|-----------|
+| Mon | 04:12 | 10:30 | 1.4 |
+| Tue | 04:55 | 11:14 | 1.5 |
+| Wed | 05:41 | 12:03 | 1.2 |
+෴
+| දිනය | ඉහළ | පහළ | පරාසය (m) |
+|------|-----|------|-----------|
+| සඳු | 04:12 | 10:30 | 1.4 |
+| අඟහ | 04:55 | 11:14 | 1.5 |
+| බදා | 05:41 | 12:03 | 1.2 |
+෴
+{{todo}}
+෴
+| اليوم | مدّ | جزر | المدى (م) |
+|-------|-----|-----|-----------|
+| الاثنين | 04:12 | 10:30 | 1.4 |
+| الثلاثاء | 04:55 | 11:14 | 1.5 |
+
+<!-- @stale-one en=approved si=approved ta=approved ar=approved stale=ta,ar -->
+The harbour master has **revised** the maximum draught to *eleven metres* from Monday.
+෴
+වරාය අධිපතිවරයා සඳුදා සිට උපරිම ජලරේඛාව *මීටර් දහයක්* ලෙස තබා ඇත.
+෴
+துறைமுக அதிபர் திங்கள் முதல் அதிகபட்ச ஆழத்தை *பத்து மீட்டர்* என வைத்துள்ளார்.
+෴
+حدّد مدير الميناء أقصى غاطس بـ*عشرة أمتار* اعتباراً من الاثنين.
+
+<!-- @stale-all en=approved si=draft ta=draft ar=draft stale=si,ta,ar -->
+Tug booking closes **two hours** before the tide, not one.
+෴
+ඇදගෙන යන බෝට්ටු වෙන්කිරීම වඩ ඉවුමට පැයකට පෙර වසා දමයි.
+෴
+இழுவைப் படகு முன்பதிவு அலைக்கு ஒரு மணி நேரம் முன் முடிவடையும்.
+෴
+يُغلق حجز القاطرات قبل المدّ بساعة واحدة.
+
+## Part two: Cargo~දෙවන කොටස: භාණ්ඩ~பகுதி இரண்டு: சரக்கு~الجزء الثاني: البضائع
+
+<!-- @checklist-lead -->
+Before a container leaves the quay, confirm these, in order:~බහාලුමක් තොටුපළෙන් පිටවීමට පෙර, පහත සඳහන් දේ අනුපිළිවෙලින් තහවුරු කරන්න:~கொள்கலன் கப்பல்துறையை விட்டுப் புறப்படுமுன், இவற்றை வரிசையாக உறுதிசெய்யுங்கள்:~قبل أن تغادر الحاوية الرصيف، تأكّد مما يلي بالترتيب:
+
+<!-- @checklist -->
+1. Seal number matches the manifest
+   - Read it twice
+   - Photograph it
+      - Include the door and the plate
+      - Upload before the gate closes
+2. Weight declared and weighed agree
+3. Hazard labels are visible on **all four** sides
+   - Class and UN number
+   - Emergency contact
+4. Gate pass is stamped
+෴
+1. මුද්‍රා අංකය ප්‍රකාශයට ගැලපේ
+   - දෙවරක් කියවන්න
+   - ඡායාරූපයක් ගන්න
+      - දොර සහ තහඩුව ඇතුළත් කරන්න
+      - දොරටුව වැසීමට පෙර උඩුගත කරන්න
+2. ප්‍රකාශිත සහ කිරා බැලූ බර ගැලපේ
+3. අන්තරාය ලේබල් **පැති හතරේම** පෙනේ
+   - පන්තිය සහ UN අංකය
+   - හදිසි සම්බන්ධතාව
+4. දොරටු අවසරපත්‍රය මුද්‍රා තබා ඇත
+෴
+1. முத்திரை எண் பட்டியலுடன் பொருந்துகிறது
+   - இரு முறை படியுங்கள்
+   - புகைப்படம் எடுங்கள்
+      - கதவையும் தகட்டையும் சேர்க்கவும்
+      - வாயில் மூடுமுன் பதிவேற்றவும்
+2. அறிவித்த எடையும் நிறுத்த எடையும் ஒத்துள்ளன
+3. ஆபத்து லேபிள்கள் **நான்கு பக்கங்களிலும்** தெரிகின்றன
+   - வகுப்பும் UN எண்ணும்
+   - அவசரத் தொடர்பு
+4. வாயில் அனுமதிச்சீட்டில் முத்திரை உள்ளது
+෴
+1. رقم الختم يطابق البيان
+   - اقرأه مرتين
+   - صوّره
+      - أدرج الباب واللوحة
+      - ارفعه قبل إغلاق البوابة
+2. الوزن المصرّح به والموزون متطابقان
+3. ملصقات الخطر ظاهرة على **الجوانب الأربعة**
+   - الفئة ورقم UN
+   - جهة الاتصال للطوارئ
+4. تصريح البوابة مختوم
+
+<!-- @never-do -->
+Never, under any circumstances:~කිසිවිටෙකත්, කිසිම අවස්ථාවක:~எக்காரணம் கொண்டும் செய்யக்கூடாதவை:~لا تفعل أبداً، في أي ظرف:
+
+- stack **reefers** more than two high~සීතකරණ බහාලුම් දෙකකට වඩා ඉහළට අසුරන්න~குளிர்பதன கொள்கலன்களை இரண்டுக்கு மேல் அடுக்குதல்~تكديس الحاويات المبرّدة أكثر من طبقتين
+- open a seal without a witness~සාක්ෂිකරුවෙකු නොමැතිව මුද්‍රාවක් කඩන්න~சாட்சி இல்லாமல் முத்திரையை உடைத்தல்~فتح الختم دون شاهد
+- leave a crane's boom up overnight~රාත්‍රියක් පුරා දොඹකරයේ බාහුව ඉහළ තබන්න~இரவு முழுவதும் கிரேன் கையை உயர்த்தி வைத்தல்~ترك ذراع الرافعة مرفوعاً طوال الليل
+
+<!-- @pilot-saying en=review si=approved ta=approved ar=approved -->
+> The sea keeps no receipts.
+> Count twice, sign once.
+෴
+> මුහුද කිසිවිටෙකත් රිසිට්පත් තබා නොගනී.
+> දෙවරක් ගණන් කර, එක් වරක් අත්සන් කරන්න.
+෴
+> கடல் ரசீது வைத்துக்கொள்ளாது.
+> இரு முறை எண்ணி, ஒரு முறை கையொப்பமிடு.
+෴
+> البحر لا يحتفظ بإيصالات.
+> عُدّ مرتين، ووقّع مرة واحدة.
+
+<!-- @machine-row en=approved si=approved ta=review ar=review machine=ta,ar -->
+Cranes are rated in **tonnes**, not pounds, and the rating drops as the boom extends.
+෴
+දොඹකර ශ්‍රේණිගත කරන්නේ **ටොන්** වලින් මිස රාත්තල් වලින් නොවේ; බාහුව දිගු වන විට ශ්‍රේණිගත අගය අඩු වේ.
+෴
+கிரேன்கள் **டன்** அளவில் மதிப்பிடப்படுகின்றன, பவுண்டில் அல்ல; கை நீளும்போது மதிப்பீடு குறையும்.
+෴
+تُقدَّر الرافعات بـ**الأطنان** لا بالأرطال، وتنخفض القدرة كلما امتدّ الذراع.
+
+### Shipping marks~නැව්ගත සලකුණු~அனுப்புதல் குறியீடுகள்~علامات الشحن
+
+<!-- @marks-code -->
+```
+FRAGILE / THIS WAY UP
+LOT 7F-2291 / CTN 04 OF 12
+```
+෴
+```
+FRAGILE / THIS WAY UP
+LOT 7F-2291 / CTN 04 OF 12
+```
+෴
+```
+FRAGILE / THIS WAY UP
+LOT 7F-2291 / CTN 04 OF 12
+```
+෴
+```
+FRAGILE / THIS WAY UP
+LOT 7F-2291 / CTN 04 OF 12
+```
+
+<!-- @config-code -->
+```yaml
+# berth assignment
+berth: 14
+draft_limit_m: 11.0
+tugs: [alpha, bravo]
+```
+෴
+```yaml
+# තොටුපළ පැවරීම
+berth: 14
+draft_limit_m: 11.0
+tugs: [alpha, bravo]
+```
+෴
+```yaml
+# ஒதுக்கீடு
+berth: 14
+draft_limit_m: 11.0
+tugs: [alpha, bravo]
+```
+෴
+```yaml
+# تخصيص الرصيف
+berth: 14
+draft_limit_m: 11.0
+tugs: [alpha, bravo]
+```
+
+## Part three: Edge cases~තුන්වන කොටස: සීමාන්ත අවස්ථා~பகுதி மூன்று: விளிம்பு நிகழ்வுகள்~الجزء الثالث: حالات حدّية
+
+<!-- @tildes en=approved si=approved ta=approved ar=approved -->
+About ~200 containers arrive daily. The ~~old figure~~ was wrong. Tilde in a path: `~/ports/colombo`.
+෴
+දිනකට බහාලුම් ~200ක් පමණ පැමිණේ. ~~පැරණි සංඛ්‍යාව~~ වැරදි විය. මාර්ගයක ටිල්ඩ්: `~/ports/colombo`.
+෴
+தினமும் சுமார் ~200 கொள்கலன்கள் வருகின்றன. ~~பழைய எண்~~ தவறு. பாதையில் டில்டு: `~/ports/colombo`.
+෴
+يصل نحو ~200 حاوية يومياً. ~~الرقم القديم~~ كان خاطئاً. علامة التلدة في مسار: `~/ports/colombo`.
+
+<!-- @linebreaks en=approved si=approved ta=approved ar=approved -->
+Berth 14
+North quay, gate B
+Open 24 hours
+෴
+තොටුපළ 14
+උතුරු තොටුපළ, B දොරටුව
+පැය 24ම විවෘතයි
+෴
+துறை 14
+வடக்குக் கப்பல்துறை, வாயில் B
+24 மணி நேரமும் திறந்திருக்கும்
+෴
+الرصيف 14
+الرصيف الشمالي، البوابة B
+مفتوح على مدار الساعة
+
+<!-- @one-sided en=approved si=draft -->
+This paragraph exists only in English and Sinhala so far.
+෴
+මෙම ඡේදය තවමත් පවතින්නේ ඉංග්‍රීසි සහ සිංහල භාෂාවෙන් පමණි.
+෴
+{{todo}}
+෴
+{{todo}}
+
+<!-- @omitted-row en=approved si=approved ta=approved ar=approved -->
+Local holiday notice (applies to the Colombo office only).
+෴
+{{empty}}
+෴
+உள்ளூர் விடுமுறை அறிவிப்பு (கொழும்பு அலுவலகத்திற்கு மட்டும்).
+෴
+{{empty}}
+
+<!-- @uneven span en=approved si=draft ta=draft ar=draft -->
+One paragraph in English.
+෴
+සිංහලෙන් පළමු ඡේදය.
+
+සිංහලෙන් දෙවන ඡේදය.
+
+සිංහලෙන් තුන්වන ඡේදය.
+෴
+தமிழில் ஒரே பத்தி.
+෴
+فقرة واحدة بالعربية.
+
+فقرة ثانية بالعربية.
+
+<!-- @mixed-script en=approved si=approved ta=approved ar=approved -->
+The code **BX-7/Ω** (read "omega") appears on every bill of lading, including 3 يونيو 2026.
+෴
+**BX-7/Ω** සංකේතය ("ඔමේගා" ලෙස කියවන්න) සෑම නැව්ගත බිල්පතකම ඇත; 2026 ජුනි 3 ද ඇතුළුව.
+෴
+**BX-7/Ω** குறியீடு ("ஒமேகா" என வாசிக்கவும்) ஒவ்வொரு சரக்குப் பட்டியிலும் உள்ளது; 3 ஜூன் 2026 உட்பட.
+෴
+يظهر الرمز **BX-7/Ω** (يُقرأ «أوميغا») في كل بوليصة شحن، بما في ذلك 3 يونيو 2026.
+
+<!-- @long-row en=approved si=approved ta=approved ar=approved -->
+A harbour is not a place; it is an agreement. Every vessel that enters it accepts the same small set of rules about speed, lights, signals, right of way and silence, and in return the harbour promises that the water will be where the chart says it is. Pilots learn the agreement first and the water second. Clerks learn it through paperwork: a stamp here, a signature there, a number copied faithfully from one column into the next. Porters learn it through weight. None of them could describe the whole, yet the whole works, day after day, tide after tide, until the morning it does not, and then everyone discovers at once how much of it lived only in habit.
+෴
+වරායක් යනු ස්ථානයක් නොව එකඟතාවකි. එයට ඇතුළු වන සෑම යාත්‍රාවක්ම වේගය, ආලෝකය, සංඥා, මාර්ග අයිතිය සහ නිහඬතාව පිළිබඳ එකම කුඩා නීති කට්ටලයක් පිළිගනී; ඒ වෙනුවට ජලය සිතියමේ සඳහන් තැනම පවතින බවට වරාය පොරොන්දු වේ. නැව් මාර්ගෝපදේශකයෝ පළමුව එකඟතාව ඉගෙන ගන්නා අතර ජලය දෙවනුව ඉගෙන ගනිති. ලිපිකරුවෝ එය ලියවිලි හරහා ඉගෙන ගනිති: මෙහි මුද්‍රාවක්, එහි අත්සනක්, එක් තීරුවකින් තවකට විශ්වාසවන්තව පිටපත් කළ අංකයක්. කම්කරුවෝ එය බර හරහා ඉගෙන ගනිති.
+෴
+துறைமுகம் ஓர் இடம் அல்ல; அது ஓர் ஒப்பந்தம். அதில் நுழையும் ஒவ்வொரு கப்பலும் வேகம், விளக்குகள், சமிக்ஞைகள், வழி உரிமை, அமைதி பற்றிய அதே சிறிய விதிகளை ஏற்கிறது; பதிலுக்கு, நீர் வரைபடம் சொல்லும் இடத்திலேயே இருக்கும் என்று துறைமுகம் உறுதியளிக்கிறது. வழிகாட்டிகள் முதலில் ஒப்பந்தத்தையும் பிறகு நீரையும் கற்கிறார்கள். எழுத்தர்கள் அதை ஆவணங்கள் வழியாகக் கற்கிறார்கள்: இங்கே ஒரு முத்திரை, அங்கே ஒரு கையொப்பம், ஒரு நெடுவரிசையிலிருந்து அடுத்ததற்கு உண்மையாக நகலெடுத்த எண். சுமை தூக்குவோர் அதை எடை வழியாகக் கற்கிறார்கள்.
+෴
+الميناء ليس مكاناً، بل اتفاق. كل سفينة تدخله تقبل المجموعة الصغيرة نفسها من القواعد حول السرعة والأضواء والإشارات وأولوية المرور والصمت، وفي المقابل يعد الميناء بأن الماء سيكون حيث تقول الخريطة. يتعلم المرشدون الاتفاق أولاً ثم الماء. ويتعلمه الكتبة عبر الأوراق: ختم هنا، وتوقيع هناك، ورقم يُنسخ بأمانة من عمود إلى آخر. ويتعلمه الحمّالون عبر الوزن.
+
+<!-- @escapes en=approved si=approved ta=approved ar=approved -->
+Literal braces: \{{not a placeholder}} and a backslash-tilde \~ stay as typed.
+෴
+වචනාර්ථ වරහන්: \{{not a placeholder}} සහ පසු-ඉරි ටිල්ඩ් \~ ටයිප් කළ ලෙසම පවතී.
+෴
+எழுத்துப்படி அடைப்புகள்: \{{not a placeholder}} மற்றும் \~ தட்டச்சு செய்தபடியே இருக்கும்.
+෴
+أقواس حرفية: \{{not a placeholder}} وعلامة \~ تبقى كما كُتبت.
+
+## Closing~අවසානය~நிறைவு~الخاتمة
+
+<!-- @closing span en=approved si=review ta=review ar=review -->
+Fair winds, and a steady keel.
+
+Come back at the next tide.
+෴
+හොඳ සුළං, සහ ස්ථාවර කීලයක්.
+
+ඊළඟ වඩ ඉවුමේදී නැවත එන්න.
+෴
+நல்ல காற்று, உறுதியான அடிக்கட்டை.
+
+அடுத்த அலையில் மீண்டும் வாருங்கள்.
+෴
+رياحاً طيبة، وعارضةً ثابتة.
+
+عد في المدّ القادم.

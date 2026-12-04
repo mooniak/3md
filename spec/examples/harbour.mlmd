@@ -1,0 +1,83 @@
+---
+mlmd: "0.2"
+title:
+  en: The Harbour
+  si: වරාය
+  ta: துறைமுகம்
+  ar: الميناء
+entities:
+  galle:
+    primary: Galle
+    si: ගාල්ල
+    ta: காலி
+flocks:
+  document: 9b7d41c2-5a0e-4c47-a1f3-0e6a2f1d7c55
+---
+{{langs|en|si|ta|ar}}
+
+<!-- @intro-tab kind=tab -->
+Introduction~හැඳින්වීම~அறிமுகம்~مقدمة
+
+<!-- @title en=approved si=approved ta=review ar=review -->
+# The Harbour~වරාය~துறைமுகம்~الميناء
+
+<!-- @lede si=review stale=ta machine=ar -->
+Ships arrive at dawn.~නැව් අලුයම පැමිණේ.~கப்பல்கள் விடியலில் வருகின்றன.~تصل السفن فجراً.
+
+<!-- @galle -->
+The old port of [[galle]] is <u>much older</u> than this one, and its walls still stand by the sea.<sup>1</sup>
+෴
+[[galle]] පැරණි වරාය මීට <u>බොහෝ පැරණි</u> ය.<sup>1</sup>
+෴
+{{todo}}
+෴
+{{empty}}
+
+<!-- @count -->
+About ~200 ships a year. The ~~old figure~~ was wrong.
+෴
+වසරකට නැව් ~200ක් පමණ. ~~පැරණි සංඛ්‍යාව~~ වැරදි විය.
+෴
+ஆண்டுக்கு சுமார் ~200 கப்பல்கள். ~~பழைய எண்~~ தவறு.
+෴
+نحو ~200 سفينة في السنة. ~~الرقم القديم~~ كان خاطئاً.
+
+<!-- @steps -->
+1. Check the tide~වඩදිය බලන්න~அலையைப் பாருங்கள்~تحقق من المد
+<!-- @steps-a list=upper-alpha delim=parens -->
+   1) Morning~උදේ~காலை~صباحاً
+<!-- @steps-b list=upper-alpha delim=parens -->
+   1) Evening~සවස~மாலை~مساءً
+<!-- @steps-2 -->
+1. Raise the flag~කොඩිය ඔසවන්න~கொடியை ஏற்றுங்கள்~ارفع العلم
+
+<!-- @uneven span -->
+Two short paragraphs in English.
+
+The second one.
+෴
+සිංහලෙන් එක් ඡේදයක්.
+෴
+தமிழில் ஒரு பத்தி.
+෴
+فقرة واحدة بالعربية.
+
+<!-- @tides kind=raw -->
+| Day | High | Low |
+|-----|------|-----|
+| Mon | 06:10 | 12:25 |
+| Tue | 06:55 | 13:10 |
+
+<!-- @code -->
+```sh
+tide --port colombo --days 2
+```
+
+<!-- @break -->
+{{pagebreak}}
+
+<!-- @details-tab kind=tab level=2 -->
+Details~විස්තර~{{todo}}~{{todo}}
+
+<!-- @last -->
+> Fair winds.~සුබ ගමන්.~நல்ல பயணம்.~رياح طيبة.

@@ -1,0 +1,33 @@
+{
+  "name": "@mooniak/flocks-model",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "The document model shared by Flocks Writer and Flocks Press: segments × languages, Multilingual Markdown (MLMD, formerly 3md) v0.2, lists, styles, and the CommonMark body conversion.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./body": "./src/body/commonmark.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "fractional-indexing": "^4.0.0",
+    "markdown-it": "^15.0.3",
+    "prosemirror-markdown": "^1.13.9",
+    "yaml": "^2.9.1"
+  },
+  "peerDependencies": {
+    "prosemirror-model": "^1.25.0"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^22.0.0",
+    "jsdom": "^26.1.0",
+    "prosemirror-model": "^1.25.13",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}

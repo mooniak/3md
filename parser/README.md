@@ -1,8 +1,15 @@
-# 3md Parser - Reference Implementation
+# 3md Parser - Reference Implementation of 3md 0.1
 
-A TypeScript/JavaScript parser for [3md (Trilingual Markdown)](../spec/SPEC.md) files.
+A TypeScript/JavaScript parser for [3md (Trilingual Markdown) 0.1](../spec/archive/SPEC-0.1.md) files.
 
-This is the **reference implementation** of the 3md specification, demonstrating how to correctly parse and split 3md documents into separate language files.
+> **The format is now called Multilingual Markdown** (MLMD, files `.mlmd`), and its current
+> version is **0.2** ([spec/SPEC.md](../spec/SPEC.md)): any number of languages, segment markers,
+> `{{todo}}`, and more. **This parser implements 0.1**: three languages (`si`, `ta`, `en`), the
+> `~` and `෴` separators. It accepts files named `.mlmd` or `.3md`, but doesn't read 0.2
+> features. The reference implementation of 0.2 is
+> [packages/flocks-model](../packages/flocks-model/) (`src/trimd/`).
+
+This is the **reference implementation** of the 3md 0.1 specification, demonstrating how to correctly parse and split 3md documents into separate language files.
 
 ## Features
 
@@ -52,9 +59,10 @@ console.log(result.en); // English markdown
 
 ### As a CLI Tool
 
-Split a 3md file into three language files:
+Split a 3md 0.1 file into three language files (named `.mlmd` or `.3md`):
 
 ```bash
+3md-split document.mlmd
 3md-split document.3md
 ```
 
@@ -237,11 +245,11 @@ The parser includes comprehensive tests covering:
 - Language declaration parsing
 - Edge cases and error conditions
 
-All tests pass against the canonical examples in [../spec/examples/](../spec/examples/).
+All tests pass against the 0.1 (`.3md`) examples in [../spec/examples/](../spec/examples/).
 
 ## Conformance
 
-This implementation conforms to the [3md specification v0.1.0](../spec/SPEC.md) and:
+This implementation conforms to the [3md specification v0.1.0](../spec/archive/SPEC-0.1.md) (not to Multilingual Markdown 0.2) and:
 
 - ✅ Correctly parses language declarations
 - ✅ Handles inline separators (~)
@@ -276,13 +284,13 @@ MIT License - See LICENSE file for details
 
 This is a reference implementation. If you find bugs or have suggestions:
 
-1. Check the [specification](../spec/SPEC.md) to confirm expected behavior
+1. Check the [0.1 specification](../spec/archive/SPEC-0.1.md) to confirm expected behavior
 2. Open an issue describing the problem
 3. Submit a pull request with tests
 
 ## Related
 
-- [3md Specification](../spec/README.md) - Format specification
+- [Multilingual Markdown specification](../spec/README.md) - Format specification (0.2; 0.1 archived)
 - [Examples](../spec/examples/) - Canonical test documents
 - [Root README](../README.md) - Project overview and use cases
 

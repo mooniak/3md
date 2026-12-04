@@ -1,5 +1,9 @@
 # 3md Playground
 
+> The format is now called **Multilingual Markdown** (MLMD, `.mlmd`), version 0.2
+> ([spec/SPEC.md](../spec/SPEC.md)). This playground implements **3md 0.1**: three languages and
+> the `~` and `෴` separators. It loads the `.3md` examples.
+
 Interactive web playground for testing and demonstrating 3md (Trilingual Markdown).
 
 ## Features

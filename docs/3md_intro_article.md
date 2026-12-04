@@ -1,5 +1,11 @@
 # Introducing 3md: A New Vision for Trilingual Content Creation
 
+> **Note (December 2026):** 3md has since been renamed **Multilingual Markdown** (MLMD, files
+> `.mlmd`). Version 0.2 works with any number of languages, not only Sinhala, Tamil and English,
+> and adds stable ids and per-language status for each block. `.3md` files are still read. This
+> article introduced version 0.1 and is kept as it was published. The current specification is
+> [spec/SPEC.md](../spec/SPEC.md).
+
 If you work in a cultural organization, you know the challenge. You have an exhibition, a publication, or a website, and the content needs to be perfect—in Sinhala, Tamil, and English.
 
 This often means a chaotic workflow of multiple Microsoft Word documents, endless email chains, and a constant struggle to keep track of which translation is the most current. When it’s time for layout in Adobe InDesign, the process of manually copying and pasting everything begins. It's slow, tedious, and prone to errors.
