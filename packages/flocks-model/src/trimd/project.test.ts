@@ -78,9 +78,9 @@ describe("documentToTrimd", () => {
     expect(documentToTrimd(input, { exported: EXPORTED }).meta).toEqual({ document: "doc-basic", project: "proj-1", exported: EXPORTED });
     const styles = updateStyle(emptyStylesheet(), input.sourceLang, "h1", { size: 24 });
     const doc = documentToTrimd(input, { exported: EXPORTED, styles });
-    expect(doc.meta.styles).toEqual(styles);
+    expect(doc.meta.flocks).toEqual({ styles });
     // The meta survives the file: the frontmatter keeps unknown keys.
-    expect(parse3md(serialize3md(doc)).document.meta).toEqual({ document: "doc-basic", project: "proj-1", exported: EXPORTED, styles });
+    expect(parse3md(serialize3md(doc)).document.meta).toEqual({ document: "doc-basic", project: "proj-1", exported: EXPORTED, flocks: { styles } });
   });
 
   it("works out staleness from revisions, as the editor shows it", () => {

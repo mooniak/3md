@@ -245,6 +245,9 @@ class BodyParser {
         }
         variants = this.single(c.body, true, false);
       } else if (seps.length === n - 1) {
+        if (separatorInLinkText(c.body, seps)) {
+          this.issue(line, "warning", "link-separators", "A separator (~) inside link text or image alt text splits the link; write one link per language ([a](url)~[b](url))");
+        }
         const parts = splitAt(c.body, seps);
         variants = Object.fromEntries(this.langs.map((l, k) => [l, fromPart(parts[k])]));
       } else {
@@ -350,6 +353,20 @@ class BodyParser {
     const kind = region === "span" && isParagraphs(text) ? "paragraph" : "raw";
     this.push(kind, {}, 0, this.single(text, mono, false), startLine);
   }
+}
+
+/**
+ * Whether a separator falls inside the text of a link or the alt text of an image (`[a~b~c](url)`,
+ * `![a~b~c](img.png)`): 3md 0.1 allowed it, but splitting there breaks the link (SPEC.md §12).
+ */
+function separatorInLinkText(body: string, seps: number[]): boolean {
+  const LINK = /!?\[([^\]\n]*)\]\(/g;
+  for (let m = LINK.exec(body); m; m = LINK.exec(body)) {
+    const from = m.index + m[0].indexOf("[") + 1;
+    const to = from + m[1].length;
+    if (seps.some((k) => k >= from && k < to)) return true;
+  }
+  return false;
 }
 
 /** Indexes of the `{{pagebreak}}` lines outside fenced code. */

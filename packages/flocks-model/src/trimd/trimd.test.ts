@@ -498,6 +498,15 @@ describe("page breaks and tabs", () => {
     expect(document.segments[1].variants).toEqual({});
   });
 
+  it("warns when a separator splits link text or image alt text (a 3md 0.1 habit)", () => {
+    const text = "{{langs|si|ta|en}}\n\n[සිංහල~தமிழ்~English](https://example.org)\n\n![අ~அ~A](img.png)\n\n[සිංහල](https://example.org)~[தமிழ்](https://example.org)~[English](https://example.org)\n";
+    const { issues } = parse3md(text, { idFactory: ids() });
+    expect(issues.map((i) => [i.code, i.line])).toEqual([
+      ["link-separators", 3],
+      ["link-separators", 5],
+    ]);
+  });
+
   it("doesn't read {{pagebreak}} inside fenced code as a page break", () => {
     const code: TrimdDocument = { ...doc, segments: [seg("c", "code", { zxx: v("a\n{{pagebreak}}\nb") }), seg("d", "code", { si: v("x\n{{pagebreak}}"), en: v("y") })] };
     expect(validate3md(code)).toEqual([]);

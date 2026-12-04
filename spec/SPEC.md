@@ -255,7 +255,8 @@ flocks:                       # Flocks Writer's own data
   included, unchanged (§3.7).
 
 Keys defined by a companion specification, such as the export keys of [PROJECT.md §3](PROJECT.md#3-documents-exported-for-re-import)
-(`document`, `project`, `exported`, `styles`), are not tool data and sit at the top level.
+(`document`, `project`, `exported`), are not tool data and sit at the top level. A tool's own settings,
+such as Flocks Writer's stylesheet, go under its namespace (`flocks: { styles: … }`).
 
 ### 3.7 Other keys
 
@@ -903,7 +904,7 @@ same way. The differences:
 | `status:` frontmatter (0.1 §7.2) | Kept as a deprecated key (§3.8). Readers MAY apply it to every segment. |
 | Global `\\` → `\` rewrite (0.1 §6) | Gone: `\\` stays, and CommonMark reads it as one backslash. |
 | `~` in a paragraph of several lines | Not split: kept as language-neutral text, with a warning (`inline-multiline`). |
-| Separators in link text or image alt text, `[a~b~c](url)`, `![a~b~c](img.png)` (0.1 §5.7.1, §5.7.3) | Split like any inline line, which breaks the link. A reader of 0.1 files MAY rewrite such a link into one per variant before splitting; the reference implementation doesn't yet. |
+| Separators in link text or image alt text, `[a~b~c](url)`, `![a~b~c](img.png)` (0.1 §5.7.1, §5.7.3) | Split like any inline line, which breaks the link. Readers SHOULD warn (`link-separators`); the fix is one link per language, `[a](url)~[b](url)~[c](url)`. A reader MAY rewrite such a link into one per variant before splitting; the reference implementation warns and doesn't rewrite. |
 | Tables with separators in cells (0.1 §5.6.1) | Kept as language-neutral text, with a warning. |
 | Indented code blocks (0.1 §5.5.3) | Read as paragraphs. |
 | Setext headings (0.1 §5.2.3), thematic breaks | Read as paragraphs (language-neutral). |
@@ -955,6 +956,7 @@ Issues the reference reader reports:
 | `orphan-marker`, `bad-marker-token` | warning | §8.1, §8.7 |
 | `duplicate-id` | error | §8.1 |
 | `separator-count`, `inline-multiline` | warning | §6.2 |
+| `link-separators` | warning | §6.2, §12 |
 | `variant-count` | error | §6.3 |
 | `bad-tab` | warning | §9.8 |
 

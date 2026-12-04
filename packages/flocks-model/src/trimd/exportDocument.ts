@@ -83,7 +83,7 @@ function portableAttrs(attrs: SegmentAttrs): SegmentAttrs {
 
 /**
  * The document as a `TrimdDocument` with the export meta (`document`, `project`, `exported`, and
- * `styles` when given). Serialize it with markers (`serialize3md`, the default) so every segment
+ * `flocks.styles` when given). Serialize it with markers (`serialize3md`, the default) so every segment
  * carries its id.
  *
  * Throws when `options.langs` leaves out the source language or names a language the document
@@ -104,7 +104,8 @@ export function documentToTrimd(doc: ExportDocumentInput, options: ExportDocumen
     project: doc.projectId,
     exported: options.exported ?? new Date().toISOString(),
   };
-  if (options.styles) meta.styles = options.styles;
+  // Flocks-specific data goes under the tool's own key (SPEC.md §3.6); readers also accept a top-level `styles` (older containers).
+  if (options.styles) meta.flocks = { styles: options.styles };
 
   const segments = doc.segments.map((seg): TrimdSegment => {
     const variant = (lang: LangCode, v: ExportVariantInput): TrimdVariant => ({

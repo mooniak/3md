@@ -89,7 +89,8 @@ title:
 document: 9b7d41c2-5a0e-4c47-a1f3-0e6a2f1d7c55   # the document's id
 project: 3f0c2a8e-77d1-4b9e-9c2a-51e0b4d2a913    # its project's id
 exported: 2026-11-27T08:30:00.000Z               # when it was exported
-styles: { version: 1, langs: { … } }             # optional: the document's stylesheet
+flocks:                                          # Flocks Writer's own data (SPEC.md §3.6)
+  styles: { version: 1, langs: { … } }           # optional: the document's stylesheet
 ---
 ```
 
@@ -98,7 +99,7 @@ styles: { version: 1, langs: { … } }             # optional: the document's st
 | `document` | The document's id. Inside a container, the same as its manifest entry's `id`. |
 | `project` | The id of the project it belongs to. |
 | `exported` | ISO 8601 time of the export. |
-| `styles` | Optional. The document's stylesheet as the writing app keeps it (Flocks Writer's `Stylesheet`: `StyleKey` × language → font, size, line height, …; `packages/flocks-model/src/styles.ts`). Readers may use it to seed their own styles. |
+| `flocks.styles` | Optional. The document's stylesheet as Flocks Writer keeps it (`Stylesheet`: `StyleKey` × language → font, size, line height, …; `packages/flocks-model/src/styles.ts`), under the tool's namespace (SPEC.md §3.6). Readers may use it to seed their own styles. Older containers put it at the top level as `styles`; readers SHOULD accept that too. |
 
 **Every segment carries a marker** (`<!-- @id … -->`, SPEC.md §8) in such exports, so every
 segment has a stable id that a later export can be matched against, along with its workflow
@@ -137,7 +138,7 @@ writes `"mlmd-project": "0.1"`, and each document with `mlmd: "0.2"`.
 ## 6. Not covered yet
 
 - Media (images) in the container.
-- Project-level styles or metadata beyond the manifest (each document carries its own `styles`).
+- Project-level styles or metadata beyond the manifest (each document carries its own `flocks.styles`).
 - Sections or nesting of documents: the order is flat.
 - Comments. A later "bundle" format may carry them as side files keyed by segment id and
   language.
